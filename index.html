@@ -113,8 +113,13 @@ h2 .zh{color:var(--muted);font-size:15px;font-weight:500;margin-left:8px}
 .progress i.time{background:var(--amber)}
 .signbox{display:flex;justify-content:center;padding:14px;margin:0 0 16px;background:var(--surface2);border-radius:16px}
 .signbox svg{width:150px;height:150px}
-.scenebox{display:flex;justify-content:center;padding:8px;margin:0 0 16px;background:var(--surface2);border-radius:16px}
-.scenebox svg{width:min(440px,100%);height:auto}
+.scenebox{position:relative;margin:0 auto 16px;max-width:560px;border-radius:16px;overflow:hidden;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.scenebox>svg{display:block;width:100%;height:auto;max-height:240px}
+.scene-sign{position:absolute;right:10px;bottom:10px;width:88px;height:88px;background:rgba(255,255,255,.94);border-radius:14px;padding:7px;box-shadow:0 2px 10px rgba(16,42,72,.25)}
+.scene-sign svg{width:100%;height:100%;display:block}
+.hero-scene{position:relative;z-index:1;margin-top:18px;border-radius:16px;overflow:hidden;max-width:560px}
+.hero-scene svg{display:block;width:100%;height:auto}
+@media(max-width:640px){.scene-sign{width:68px;height:68px;right:8px;bottom:8px}}
 .qtext{font-size:clamp(19px,3.4vw,24px);font-weight:700;margin:0 0 6px}
 .qhint{color:var(--muted);font-size:14px;margin:0 0 14px}
 .opts{display:grid;gap:10px;margin-top:14px}
@@ -610,6 +615,538 @@ var SIGN_NAMES={
  "contournement":["Contournement obligatoire par la droite","右侧绕行"],"giratoire":["Carrefour giratoire","前方环岛"],
  "zone30":["Zone 30","30限速区"],"hopital":["Hôpital / secours","医院/急救"]
 };
+/* ============ Illustrations de situations (SVG originaux) ============ */
+function scSky(kind){
+  if(kind==="night")return '<rect width="440" height="220" fill="#16263f"/><circle cx="382" cy="38" r="17" fill="#f7e8a0"/><circle cx="374" cy="33" r="14" fill="#16263f"/>'
+    +'<g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="110" cy="18" r="2"/><circle cx="190" cy="36" r="2"/><circle cx="260" cy="20" r="2"/><circle cx="320" cy="48" r="2"/><circle cx="70" cy="62" r="1.6"/><circle cx="230" cy="58" r="1.6"/></g>';
+  if(kind==="rain"){
+    var r='<rect width="440" height="220" fill="#a8c2d4"/><ellipse cx="90" cy="34" rx="62" ry="20" fill="#7e97a8"/><ellipse cx="300" cy="28" rx="80" ry="22" fill="#8fa9ba"/><g stroke="#dceef8" stroke-width="2.4" stroke-linecap="round">';
+    for(var i=0;i<26;i++){var x=12+i*17,y=52+(i%4)*16;r+='<line x1="'+x+'" y1="'+y+'" x2="'+(x-6)+'" y2="'+(y+15)+'"/>'}
+    return r+'</g>';
+  }
+  if(kind==="fog")return '<rect width="440" height="220" fill="#c7d3da"/><circle cx="378" cy="40" r="20" fill="#eef3f5" opacity=".8"/>'
+    +'<g fill="#eef3f5" opacity=".75"><ellipse cx="110" cy="86" rx="150" ry="20"/><ellipse cx="330" cy="118" rx="170" ry="22"/><ellipse cx="120" cy="150" rx="180" ry="20"/></g>';
+  if(kind==="snow"){
+    var s='<rect width="440" height="220" fill="#cfe2f2"/><circle cx="384" cy="36" r="18" fill="#fff3b0"/><g fill="#fff">';
+    for(var j=0;j<30;j++){s+='<circle cx="'+(10+j*15)+'" cy="'+(18+(j%5)*22)+'" r="2.6"/>'}
+    return s+'</g>';
+  }
+  if(kind==="sunset")return '<rect width="440" height="220" fill="#ffd9a3"/><circle cx="370" cy="86" r="30" fill="#ff9d45"/><ellipse cx="90" cy="42" rx="58" ry="16" fill="#fff" opacity=".85"/>';
+  return '<rect width="440" height="220" fill="#bfe3f7"/><circle cx="386" cy="36" r="20" fill="#ffd93b"/><g fill="#fff"><ellipse cx="78" cy="38" rx="42" ry="15"/><ellipse cx="112" cy="30" rx="32" ry="13"/><ellipse cx="268" cy="26" rx="36" ry="12"/></g>';
+}
+function scHills(c){return '<ellipse cx="60" cy="150" rx="150" ry="52" fill="'+(c||"#7fbf6a")+'"/><ellipse cx="400" cy="146" rx="150" ry="56" fill="'+(c||"#6cb45c")+'"/><rect y="140" width="440" height="80" fill="'+(c||"#7fbf6a")+'"/>'}
+function scRoadP(wet){
+  var d='<polygon points="118,220 196,116 244,116 322,220" fill="'+(wet?"#3d4a57":"#4a5560")+'"/>'
+    +'<polygon points="118,220 196,116 202,116 136,220" fill="#fff"/><polygon points="304,220 238,116 244,116 322,220" fill="#fff"/>';
+  var ys=[[128,5],[146,8],[170,12],[200,17]];
+  ys.forEach(function(p){d+='<rect x="'+(220-p[1]/4)+'" y="'+p[0]+'" width="'+(p[1]/2)+'" height="'+p[1]+'" rx="2" fill="#fff"/>'});
+  if(wet)d+='<g fill="#bcd9ea" opacity=".55"><ellipse cx="180" cy="196" rx="34" ry="6"/><ellipse cx="268" cy="176" rx="26" ry="5"/></g>';
+  return d;
+}
+function scRoadSide(y){
+  y=y||152;
+  var d='<rect y="'+y+'" width="440" height="'+(220-y)+'" fill="#4a5560"/><rect y="'+y+'" width="440" height="5" fill="#fff"/>';
+  for(var x=8;x<440;x+=52)d+='<rect x="'+x+'" y="'+(y+30)+'" width="30" height="5" rx="2" fill="#fff"/>';
+  return d;
+}
+function scTree(x,y,s){
+  return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><rect x="-3" y="0" width="6" height="26" fill="#7a4a21"/><circle cx="0" cy="-14" r="17" fill="#3e9b4f"/><circle cx="-13" cy="-4" r="12" fill="#57b368"/><circle cx="13" cy="-4" r="12" fill="#2f8f46"/></g>';
+}
+function scBuilding(x,y,w,h,c){
+  var d='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'"/><g fill="#fff8d6">';
+  for(var r=0;r<Math.floor(h/22);r++)for(var col=0;col<Math.floor(w/20);col++)
+    d+='<rect x="'+(x+7+col*20)+'" y="'+(y+8+r*22)+'" width="11" height="13" rx="1.5"/>';
+  return d+'</g>';
+}
+function scCarSide(x,y,s,c){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'
+    +'<path d="M2 34 Q4 20 22 17 L36 4 Q40 0 48 0 L72 0 Q80 0 86 6 L98 16 Q118 19 120 32 L119 40 L104 40 A13 13 0 0 0 78 40 L44 40 A13 13 0 0 0 18 40 L3 40 Z" fill="'+c+'"/>'
+    +'<path d="M40 15 L50 5 L60 5 L60 15 Z M65 5 L74 5 L86 15 L65 15 Z" fill="#cfeaf7"/>'
+    +'<rect x="112" y="26" width="8" height="6" rx="2" fill="#ffe27a"/><rect x="2" y="26" width="6" height="6" rx="2" fill="#ff6b6b"/>'
+    +'<circle cx="31" cy="41" r="11" fill="#222"/><circle cx="31" cy="41" r="5" fill="#c9ced6"/>'
+    +'<circle cx="91" cy="41" r="11" fill="#222"/><circle cx="91" cy="41" r="5" fill="#c9ced6"/></g>';
+}
+function scCarRear(x,y,s,c){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'
+    +'<rect x="4" y="18" width="92" height="44" rx="12" fill="'+c+'"/>'
+    +'<path d="M16 20 Q22 2 38 0 L62 0 Q78 2 84 20 Z" fill="'+c+'"/>'
+    +'<path d="M22 18 Q27 6 39 5 L61 5 Q73 6 78 18 Z" fill="#cfeaf7"/>'
+    +'<rect x="9" y="34" width="17" height="9" rx="3" fill="#ff4757"/><rect x="74" y="34" width="17" height="9" rx="3" fill="#ff4757"/>'
+    +'<rect x="36" y="46" width="28" height="11" rx="2" fill="#fff"/><rect x="41" y="50" width="18" height="3" fill="#5b6b7c"/>'
+    +'<rect x="8" y="58" width="14" height="12" rx="4" fill="#222"/><rect x="78" y="58" width="14" height="12" rx="4" fill="#222"/></g>';
+}
+function scPerson(x,y,s,c,skin){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')" stroke-linecap="round">'
+    +'<circle cx="0" cy="-34" r="8" fill="'+(skin||"#f2c49b")+'"/>'
+    +'<path d="M0 -26 L0 -6" stroke="'+c+'" stroke-width="9"/>'
+    +'<path d="M0 -20 L-11 -8 M0 -20 L12 -12" stroke="'+c+'" stroke-width="5.5"/>'
+    +'<path d="M0 -6 L-9 14 M0 -6 L10 12" stroke="#33404f" stroke-width="6"/></g>';
+}
+function scCyclist(x,y,s){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')" fill="none" stroke-linecap="round">'
+    +'<circle cx="-24" cy="16" r="14" stroke="#33404f" stroke-width="4"/><circle cx="26" cy="16" r="14" stroke="#33404f" stroke-width="4"/>'
+    +'<path d="M-24 16 L-4 -8 L22 -8 L26 16 L2 16 L-4 -8 M2 16 L-24 16" stroke="#0a6ed1" stroke-width="4"/>'
+    +'<circle cx="2" cy="-34" r="8" fill="#f2c49b" stroke="none"/>'
+    +'<path d="M2 -27 L-2 -10 L8 8 M-2 -10 L-12 8 M0 -22 L20 -12" stroke="#e4572e" stroke-width="6"/></g>';
+}
+function scTruck(x,y,s,c){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'
+    +'<rect x="0" y="-52" width="104" height="66" rx="4" fill="'+(c||"#e8edf2")+'" stroke="#b9c4d0" stroke-width="2"/>'
+    +'<path d="M104 -34 L132 -34 Q142 -34 146 -22 L150 14 L104 14 Z" fill="#0a6ed1"/>'
+    +'<path d="M110 -28 L130 -28 Q137 -28 140 -18 L110 -18 Z" fill="#cfeaf7"/>'
+    +'<circle cx="26" cy="17" r="12" fill="#222"/><circle cx="26" cy="17" r="5" fill="#c9ced6"/>'
+    +'<circle cx="122" cy="17" r="12" fill="#222"/><circle cx="122" cy="17" r="5" fill="#c9ced6"/></g>';
+}
+function scBus(x,y,s){
+  var d='<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="0" y="-56" width="150" height="72" rx="10" fill="#f7b731"/><g fill="#cfeaf7">';
+  for(var i=0;i<5;i++)d+='<rect x="'+(10+i*27)+'" y="-46" width="21" height="20" rx="3"/>';
+  return d+'</g><rect x="10" y="-16" width="130" height="7" fill="#e4572e"/>'
+    +'<circle cx="32" cy="19" r="13" fill="#222"/><circle cx="32" cy="19" r="6" fill="#c9ced6"/>'
+    +'<circle cx="118" cy="19" r="13" fill="#222"/><circle cx="118" cy="19" r="6" fill="#c9ced6"/></g>';
+}
+function scLight(x,y,on){
+  var cols={red:"#d8232a",orange:"#f7b731",green:"#12805c"};
+  var d='<g transform="translate('+x+' '+y+')"><rect x="-4" y="52" width="8" height="58" fill="#5b6b7c"/><rect x="-17" y="-52" width="34" height="106" rx="10" fill="#26313d"/>';
+  ["red","orange","green"].forEach(function(k,i){
+    d+='<circle cx="0" cy="'+(-32+i*32)+'" r="11" fill="'+cols[k]+'" opacity="'+(on===k?1:.22)+'"/>';
+    if(on===k)d+='<circle cx="0" cy="'+(-32+i*32)+'" r="16" fill="'+cols[k]+'" opacity=".25"/>';
+  });
+  return d+'</g>';
+}
+function scCone(x,y,s){
+  return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M0 -30 L13 8 L-13 8 Z" fill="#e4572e"/><rect x="-8" y="-12" width="16" height="7" fill="#fff"/><rect x="-17" y="8" width="34" height="6" rx="2" fill="#c94f24"/></g>';
+}
+function scSignPole(x,y,inner){
+  return '<g transform="translate('+x+' '+y+')"><rect x="-3" y="0" width="6" height="72" fill="#8a97a5"/><g transform="translate(-26 -62) scale(.52)">'+inner+'</g></g>';
+}
+function scCrosswalk(x,y){
+  var d='<g fill="#fff" opacity=".92">';
+  for(var i=0;i<5;i++)d+='<rect x="'+(x+i*26)+'" y="'+y+'" width="16" height="44" rx="2" transform="skewX(-12)"/>';
+  return d+'</g>';
+}
+function scGauge(x,y,s,frac,label){
+  var a=Math.PI*(1-frac), nx=x+52*Math.cos(a)*s, ny=y-52*Math.sin(a)*s;
+  var d='<g><circle cx="'+x+'" cy="'+y+'" r="'+(66*s)+'" fill="#fff" stroke="#33404f" stroke-width="'+(6*s)+'"/>';
+  for(var i=0;i<=6;i++){var t=Math.PI*(1-i/6);
+    d+='<line x1="'+(x+50*s*Math.cos(t))+'" y1="'+(y-50*s*Math.sin(t))+'" x2="'+(x+60*s*Math.cos(t))+'" y2="'+(y-60*s*Math.sin(t))+'" stroke="#33404f" stroke-width="'+(3.4*s)+'"/>'}
+  d+='<line x1="'+x+'" y1="'+y+'" x2="'+nx+'" y2="'+ny+'" stroke="#d8232a" stroke-width="'+(5*s)+'" stroke-linecap="round"/>'
+    +'<circle cx="'+x+'" cy="'+y+'" r="'+(8*s)+'" fill="#33404f"/>';
+  if(label)d+='<text x="'+x+'" y="'+(y+38*s)+'" text-anchor="middle" font-size="'+(17*s)+'" font-weight="800" fill="#33404f" font-family="sans-serif">'+label+'</text>';
+  return d+'</g>';
+}
+function scDoc(x,y,s,title,lines){
+  var d='<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="-42" y="-58" width="84" height="116" rx="8" fill="#fff" stroke="#b9c4d0" stroke-width="3"/>'
+    +'<rect x="-42" y="-58" width="84" height="26" rx="8" fill="#0a6ed1"/>'
+    +'<text x="0" y="-40" text-anchor="middle" font-size="'+(title.length>7?11.5:15)+'" font-weight="800" fill="#fff" font-family="sans-serif">'+title+'</text>'
+    +'<circle cx="-22" cy="2" r="13" fill="#dbe9f5"/><circle cx="-22" cy="-3" r="6" fill="#8fb8dd"/><path d="M-33 12 Q-22 2 -11 12 Z" fill="#8fb8dd"/>';
+  for(var i=0;i<(lines||4);i++)d+='<rect x="'+(i<2?-2:-30)+'" y="'+(-8+i*17)+'" width="'+(i<2?32:60)+'" height="7" rx="3" fill="#c9d6e2"/>';
+  return d+'</g>';
+}
+function scShield(x,y,s){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 -52 L42 -38 V6 Q42 40 0 56 Q-42 40 -42 6 V-38 Z" fill="#12805c"/><path d="M-20 -2 L-6 14 L24 -22" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+}
+function scWheel(x,y,s){
+  return '<g transform="translate('+x+' '+y+') scale('+s+')"><circle r="46" fill="#26313d"/><circle r="27" fill="#c9ced6"/><circle r="9" fill="#5b6b7c"/>'
+    +'<g stroke="#5b6b7c" stroke-width="7"><line x1="0" y1="0" x2="0" y2="-24"/><line x1="0" y1="0" x2="21" y2="12"/><line x1="0" y1="0" x2="-21" y2="12"/></g></g>';
+}
+function scInterior(inner){
+  return '<rect width="440" height="220" fill="#dcebf7"/><rect y="158" width="440" height="62" fill="#b9d2e8"/>'+inner;
+}
+function sceneSVG(key){
+  var d="";
+  switch(key){
+  case "intersection":
+    d=scSky()+scHills()+'<polygon points="0,220 150,140 290,140 440,220" fill="#4a5560"/><polygon points="196,220 212,140 228,140 244,220" fill="#fff" opacity=".0"/>'
+      +'<g fill="#fff"><rect x="30" y="196" width="52" height="6"/><rect x="360" y="196" width="52" height="6"/></g>'
+      +scCarSide(58,158,1.05,"#e4572e")+scCarSide(272,150,.92,"#0a6ed1")+scTree(36,128,1)+scTree(404,124,1.1);
+    break;
+  case "trafficlight":
+    d=scSky()+scBuilding(8,44,74,108,"#f2c49b")+scBuilding(356,36,76,116,"#a8c8e8")+scRoadSide()
+      +scCrosswalk(150,168)+scCarSide(96,150,1.05,"#e4572e")+scLight(368,96,"red")+scPerson(300,168,.95,"#12805c");
+    break;
+  case "roundabout":
+    d=scSky()+scHills()+'<ellipse cx="220" cy="172" rx="196" ry="46" fill="#4a5560"/><ellipse cx="220" cy="168" rx="104" ry="26" fill="#6cb45c"/>'
+      +'<ellipse cx="220" cy="172" rx="150" ry="35" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="16 14"/>'
+      +scCarSide(96,150,.95,"#e4572e")+scCarSide(272,138,.8,"#0a6ed1")+scTree(220,128,.85);
+    break;
+  case "highway":
+    d=scSky()+scHills()+scRoadP()+'<g stroke="#8a97a5" stroke-width="5"><line x1="30" y1="150" x2="168" y2="120"/><line x1="410" y1="150" x2="272" y2="120"/></g>'
+      +scCarRear(150,138,.86,"#e4572e")+scCarRear(248,128,.62,"#0a6ed1")
+      +scSignPole(352,108,'<rect x="6" y="6" width="88" height="88" rx="10" fill="#0a5cb8"/><path d="M30 82 L44 22 M70 82 L56 22" stroke="#fff" stroke-width="6"/><rect x="18" y="14" width="64" height="10" fill="#fff"/>')
+      +scTree(52,132,1)+scTree(398,140,.9);
+    break;
+  case "rural":
+    d=scSky()+scHills()+scRoadP()+scCarRear(172,140,.9,"#f7b731")+scTree(70,130,1.15)+scTree(112,118,.8)+scTree(356,128,1.05)+scTree(398,142,.85)
+      +'<circle cx="86" cy="176" r="5" fill="#ff8fab"/><circle cx="348" cy="184" r="5" fill="#fff"/><circle cx="372" cy="172" r="5" fill="#ff8fab"/>';
+    break;
+  case "city":
+    d=scSky()+scBuilding(4,30,82,122,"#f2c49b")+scBuilding(94,52,66,100,"#a8c8e8")+scBuilding(292,42,70,110,"#f6d7a8")+scBuilding(368,24,68,128,"#b7dcc0")
+      +scRoadSide()+scCrosswalk(168,168)+scCarSide(120,150,1.05,"#0a6ed1")+scPerson(318,170,.95,"#e4572e")+scTree(252,138,.8);
+    break;
+  case "rain":
+    d=scSky("rain")+scHills("#5f9e6e")+scRoadP(true)+scCarRear(170,138,.95,"#e4572e")
+      +'<g stroke="#fff" stroke-width="3" opacity=".7"><path d="M176 210 q10 -8 22 0 M246 210 q10 -8 22 0"/></g>'+scTree(66,134,1);
+    break;
+  case "fog":
+    d=scSky("fog")+scHills("#8fb49a")+scRoadP()+scCarRear(176,142,.92,"#f7b731")
+      +'<circle cx="196" cy="176" r="7" fill="#ff4757"/><circle cx="252" cy="176" r="7" fill="#ff4757"/><circle cx="196" cy="176" r="15" fill="#ff4757" opacity=".3"/><circle cx="252" cy="176" r="15" fill="#ff4757" opacity=".3"/>'
+      +'<g fill="#fff" opacity=".65"><ellipse cx="220" cy="128" rx="230" ry="18"/><ellipse cx="180" cy="206" rx="240" ry="16"/></g>';
+    break;
+  case "night":
+    d=scSky("night")+scHills("#2c4a3e")+scRoadP()
+      +'<polygon points="196,178 150,220 214,220" fill="#ffe9a3" opacity=".55"/><polygon points="252,178 232,220 300,220" fill="#ffe9a3" opacity=".55"/>'
+      +scCarRear(174,134,.95,"#7b5ea7")+'<circle cx="196" cy="170" r="6" fill="#ff4757"/><circle cx="252" cy="170" r="6" fill="#ff4757"/>';
+    break;
+  case "snow":
+    d=scSky("snow")+scHills("#eef5fa")+scRoadP()+scCarRear(172,140,.92,"#0a6ed1")
+      +'<g fill="#fff"><ellipse cx="90" cy="196" rx="70" ry="14"/><ellipse cx="362" cy="200" rx="76" ry="15"/></g>'
+      +scTree(66,132,1)+'<path d="M52 118 L80 118 L66 96 Z" fill="#fff"/>';
+    break;
+  case "mountain":
+    d=scSky()+'<polygon points="0,160 110,44 220,160" fill="#8a97a5"/><polygon points="150,160 280,30 420,160" fill="#6e7f8f"/>'
+      +'<polygon points="88,70 110,44 132,70 118,62 110,72 100,62" fill="#fff"/><polygon points="254,58 280,30 306,58 290,50 280,62 268,50" fill="#fff"/>'
+      +'<rect y="152" width="440" height="68" fill="#7fbf6a"/><path d="M0 206 Q110 168 220 196 T440 182" stroke="#4a5560" stroke-width="26" fill="none"/>'
+      +'<path d="M0 206 Q110 168 220 196 T440 182" stroke="#fff" stroke-width="3" stroke-dasharray="18 14" fill="none"/>'
+      +scCarSide(168,158,.95,"#e4572e")+scTree(52,150,.9)+scTree(392,146,1);
+    break;
+  case "tunnel":
+    d='<rect width="440" height="220" fill="#5b6b7c"/><path d="M70 220 V110 Q70 30 220 30 Q370 30 370 110 V220 L306 220 V118 Q306 66 220 66 Q134 66 134 118 V220 Z" fill="#8a97a5"/>'
+      +'<path d="M134 220 V118 Q134 66 220 66 Q306 66 306 118 V220 Z" fill="#26313d"/>'
+      +'<g fill="#ffe27a"><circle cx="168" cy="86" r="6"/><circle cx="220" cy="76" r="6"/><circle cx="272" cy="86" r="6"/></g>'
+      +'<polygon points="150,220 200,150 240,150 290,220" fill="#4a5560"/>'+scCarRear(182,150,.72,"#e4572e");
+    break;
+  case "levelcrossing":
+    d=scSky()+scHills()+scRoadP()
+      +'<g stroke="#5b6b7c" stroke-width="6"><line x1="0" y1="138" x2="440" y2="128"/><line x1="0" y1="150" x2="440" y2="140"/></g>'
+      +'<g transform="translate(330 62)"><rect x="-4" y="30" width="8" height="70" fill="#5b6b7c"/><path d="M-26 0 L26 34 M26 0 L-26 34" stroke="#d8232a" stroke-width="9" stroke-linecap="round"/><circle cx="-16" cy="48" r="8" fill="#d8232a"/><circle cx="16" cy="48" r="8" fill="#d8232a" opacity=".3"/></g>'
+      +scCarRear(150,148,.88,"#0a6ed1");
+    break;
+  case "works":
+    d=scSky()+scHills()+scRoadP()+scCone(128,196,1.1)+scCone(318,192,1.1)+scCone(286,158,.8)
+      +scSignPole(96,104,'<path d="M50 8 L94 86 L6 86 Z" fill="#fff" stroke="#d8232a" stroke-width="9" stroke-linejoin="round"/><path d="M34 70 L58 40 M52 36 l12 8 -14 4 Z" fill="#111"/>')
+      +scCarRear(178,146,.85,"#f7b731");
+    break;
+  case "wind":
+    d=scSky()+scHills()+scRoadP()+scCarRear(172,140,.92,"#e4572e")
+      +'<g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"><path d="M24 60 H150 Q176 60 168 44"/><path d="M10 92 H120 Q142 92 134 78"/><path d="M300 52 H410"/></g>'
+      +'<g transform="rotate(14 70 140)">'+scTree(70,140,1.1)+'</g>';
+    break;
+  case "overtaking":
+    d=scSky()+scHills()+scRoadP()+scCarRear(150,146,.95,"#0a6ed1")+scCarRear(252,128,.7,"#e4572e")
+      +'<path d="M150 196 Q120 150 196 118" stroke="#12805c" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M182 112 L200 110 L192 128 Z" fill="#12805c"/>';
+    break;
+  case "distance":
+    d=scSky()+scHills()+scRoadP()+scCarRear(118,150,1.0,"#e4572e")+scCarRear(262,124,.66,"#0a6ed1")
+      +'<g stroke="#12805c" stroke-width="5" stroke-linecap="round"><line x1="196" y1="206" x2="286" y2="206"/><path d="M196 206 l14 -8 v16 Z M286 206 l-14 -8 v16 Z" fill="#12805c" stroke="none"/></g>'
+      +'<text x="241" y="196" text-anchor="middle" font-size="17" font-weight="800" fill="#0d6b4d" font-family="sans-serif">2 s</text>';
+    break;
+  case "braking":
+    d=scSky()+scHills()+scRoadSide(150)+scCarSide(56,138,1.25,"#e4572e")
+      +'<g stroke="#33404f" stroke-width="6" stroke-linecap="round"><line x1="212" y1="196" x2="402" y2="196"/><path d="M402 196 l-16 -9 v18 Z" fill="#33404f" stroke="none"/></g>'
+      +'<g fill="#33404f" opacity=".55"><rect x="196" y="186" width="52" height="6" rx="3"/><rect x="196" y="200" width="52" height="6" rx="3"/></g>'
+      +scCone(404,178,1)+'<text x="306" y="140" text-anchor="middle" font-size="18" font-weight="800" fill="#33404f" font-family="sans-serif">distance d\'arrêt</text>';
+    break;
+  case "reaction":
+    d=scInterior(scCarSide(36,138,1.2,"#0a6ed1")
+      +'<g transform="translate(330 96)"><circle r="52" fill="#fff" stroke="#0a6ed1" stroke-width="7"/><rect x="-14" y="-70" width="28" height="12" rx="4" fill="#0a6ed1"/>'
+      +'<line x1="0" y1="0" x2="0" y2="-36" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="26" y2="12" stroke="#33404f" stroke-width="6" stroke-linecap="round"/><circle r="6" fill="#33404f"/>'
+      +'<text y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#0a4f9e" font-family="sans-serif">1 seconde</text></g>');
+    break;
+  case "speed":
+    d=scInterior(scGauge(150,104,1.25,.72,"km/h")+scCarSide(258,142,1.05,"#e4572e")
+      +'<g stroke="#8fb8dd" stroke-width="6" stroke-linecap="round"><line x1="252" y1="86" x2="318" y2="86"/><line x1="238" y1="112" x2="322" y2="112"/></g>');
+    break;
+  case "alcohol":
+    d=scInterior('<g transform="translate(140 108)"><path d="M-44 -64 H44 Q40 -6 0 2 Q-40 -6 -44 -64 Z" fill="#f7d774" opacity=".92"/><path d="M-44 -64 H44 L42 -44 H-42 Z" fill="#fff"/><line x1="0" y1="2" x2="0" y2="56" stroke="#8a97a5" stroke-width="7"/><line x1="-34" y1="60" x2="34" y2="60" stroke="#8a97a5" stroke-width="7" stroke-linecap="round"/>'
+      +'<circle cx="96" cy="-34" r="40" fill="none" stroke="#d8232a" stroke-width="11"/><line x1="68" y1="-6" x2="124" y2="-62" stroke="#d8232a" stroke-width="11" stroke-linecap="round"/></g>'
+      +scCarSide(258,142,1.1,"#0a6ed1"));
+    break;
+  case "fatigue":
+    d=scSky("night")+scHills("#2c4a3e")+scRoadP()+scCarRear(172,140,.92,"#7b5ea7")
+      +'<text x="300" y="74" font-size="34" font-weight="900" fill="#fff" font-family="sans-serif">Z</text><text x="330" y="48" font-size="24" font-weight="900" fill="#dbe9f5" font-family="sans-serif">z</text><text x="352" y="30" font-size="17" font-weight="900" fill="#b9d2e8" font-family="sans-serif">z</text>'
+      +scSignPole(84,112,'<rect x="6" y="6" width="88" height="88" rx="10" fill="#0a5cb8"/><text x="50" y="70" text-anchor="middle" font-size="52" font-weight="800" fill="#fff" font-family="sans-serif">P</text>');
+    break;
+  case "phone":
+    d=scInterior('<circle cx="150" cy="116" r="64" fill="none" stroke="#33404f" stroke-width="15"/><circle cx="150" cy="116" r="20" fill="#5b6b7c"/><g stroke="#33404f" stroke-width="13"><line x1="150" y1="116" x2="92" y2="140"/><line x1="150" y1="116" x2="208" y2="140"/><line x1="150" y1="116" x2="150" y2="178"/></g>'
+      +'<g transform="translate(322 104) rotate(10)"><rect x="-30" y="-58" width="60" height="116" rx="12" fill="#26313d"/><rect x="-23" y="-44" width="46" height="82" rx="5" fill="#bfe3f7"/><circle cx="-8" cy="-24" r="8" fill="#57b368"/><path d="M-16 8 h32 M-16 22 h24" stroke="#5b6b7c" stroke-width="6" stroke-linecap="round"/></g>'
+      +'<circle cx="322" cy="104" r="72" fill="none" stroke="#d8232a" stroke-width="10"/><line x1="272" y1="154" x2="372" y2="54" stroke="#d8232a" stroke-width="10" stroke-linecap="round"/>');
+    break;
+  case "meds":
+    d=scInterior('<g transform="translate(150 106)"><rect x="-52" y="-34" width="104" height="96" rx="14" fill="#fff" stroke="#b9c4d0" stroke-width="3"/><rect x="-52" y="-34" width="104" height="30" rx="14" fill="#d8232a"/>'
+      +'<path d="M-8 -72 h16 v18 h18 v16 H8 v18 H-8 V-38 H-26 V-54 h18 Z" fill="#fff"/>'
+      +'<g transform="rotate(-32)"><rect x="-38" y="14" width="76" height="30" rx="15" fill="#f7b731"/><path d="M0 14 h23 a15 15 0 0 1 0 30 H0 Z" fill="#e4572e"/></g></g>'
+      +scCarSide(262,142,1.05,"#0a6ed1"));
+    break;
+  case "vision":
+    d=scInterior('<g transform="translate(220 104)"><path d="M-150 0 Q0 -92 150 0 Q0 92 -150 0 Z" fill="#fff" stroke="#33404f" stroke-width="6"/><circle r="46" fill="#0a6ed1"/><circle r="21" fill="#14202e"/><circle cx="14" cy="-14" r="8" fill="#fff"/>'
+      +'<path d="M-196 -64 L-120 -18 M196 -64 L120 -18" stroke="#f7b731" stroke-width="7" stroke-linecap="round"/></g>');
+    break;
+  case "cyclist":
+    d=scSky()+scBuilding(350,52,84,100,"#a8c8e8")+scRoadSide()+scCarSide(52,148,1.05,"#0a6ed1")+scCyclist(300,158,1.05)
+      +'<g stroke="#12805c" stroke-width="5" stroke-linecap="round"><line x1="196" y1="128" x2="262" y2="128"/><path d="M196 128 l13 -7 v14 Z M262 128 l-13 -7 v14 Z" fill="#12805c" stroke="none"/></g>'+scTree(238,132,.8);
+    break;
+  case "pedestrian":
+    d=scSky()+scBuilding(6,48,76,104,"#f2c49b")+scBuilding(364,44,72,108,"#b7dcc0")+scRoadSide()+scCrosswalk(132,166)
+      +scPerson(218,172,1.05,"#e4572e")+scPerson(262,176,.85,"#0a6ed1")+scCarSide(24,152,.95,"#f7b731");
+    break;
+  case "school":
+    d=scSky()+scBuilding(286,36,140,116,"#f6d7a8")+'<polygon points="278,38 356,6 434,38" fill="#c94f24"/><rect x="338" y="96" width="36" height="56" fill="#7a4a21"/>'
+      +scRoadSide()+scCrosswalk(120,168)+scPerson(196,172,.8,"#e4572e")+scPerson(232,176,.68,"#12805c")+scPerson(160,176,.62,"#7b5ea7")
+      +scSignPole(84,110,'<path d="M50 8 L94 86 L6 86 Z" fill="#fff" stroke="#d8232a" stroke-width="9" stroke-linejoin="round"/><circle cx="50" cy="42" r="7" fill="#111"/><path d="M50 50 L44 66 L36 80 M50 50 L58 62 L66 76" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>');
+    break;
+  case "truck":
+    d=scSky()+scHills()+scRoadSide(150)+scTruck(96,158,1.35)+scCarSide(300,162,.85,"#e4572e")
+      +'<g fill="#f7b731" opacity=".4"><polygon points="300,120 392,150 392,196 300,176"/></g>'+scTree(40,136,.9);
+    break;
+  case "bus":
+    d=scSky()+scBuilding(356,44,80,108,"#a8c8e8")+scRoadSide()+scBus(84,156,1.25)
+      +'<g transform="translate(330 96)"><rect x="-4" y="0" width="8" height="62" fill="#5b6b7c"/><rect x="-26" y="-52" width="52" height="52" rx="9" fill="#0a5cb8"/><text y="-14" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" font-family="sans-serif">BUS</text></g>'
+      +scPerson(292,176,.9,"#12805c");
+    break;
+  case "tram":
+    d=scSky()+scBuilding(6,40,80,112,"#f2c49b")+scBuilding(360,48,76,104,"#b7dcc0")+scRoadSide()
+      +'<g stroke="#8a97a5" stroke-width="5"><line x1="0" y1="196" x2="440" y2="196"/><line x1="0" y1="208" x2="440" y2="208"/></g>'
+      +'<g transform="translate(118 92)"><rect width="210" height="84" rx="16" fill="#12805c"/><g fill="#cfeaf7"><rect x="14" y="14" width="38" height="30" rx="5"/><rect x="62" y="14" width="38" height="30" rx="5"/><rect x="110" y="14" width="38" height="30" rx="5"/><rect x="158" y="14" width="38" height="30" rx="5"/></g><rect y="58" width="210" height="9" fill="#0d6b4d"/><path d="M70 0 L105 -34 L140 0" stroke="#33404f" stroke-width="5" fill="none"/></g>'
+      +'<line x1="0" y1="56" x2="440" y2="56" stroke="#33404f" stroke-width="3"/>';
+    break;
+  case "moto":
+    d=scSky()+scHills()+scRoadSide(150)
+      +'<g transform="translate(150 148)"><circle cx="0" cy="34" r="27" fill="none" stroke="#26313d" stroke-width="10"/><circle cx="128" cy="34" r="27" fill="none" stroke="#26313d" stroke-width="10"/>'
+      +'<path d="M0 34 L48 -8 H92 L128 34 L66 34 L40 6" fill="none" stroke="#d8232a" stroke-width="11" stroke-linejoin="round"/>'
+      +'<circle cx="62" cy="-52" r="19" fill="#f7b731"/><path d="M44 -58 Q62 -70 84 -56 L84 -48 H46 Z" fill="#26313d"/>'
+      +'<path d="M58 -34 L46 -6 L74 22 M56 -26 L96 -16" stroke="#26313d" stroke-width="13" fill="none" stroke-linecap="round"/></g>'
+      +scCarSide(308,160,.8,"#0a6ed1");
+    break;
+  case "horse":
+    d=scSky()+scHills()+scRoadSide(152)
+      +'<g transform="translate(150 96)"><ellipse cx="52" cy="34" rx="56" ry="27" fill="#a06a3b"/><path d="M96 18 L122 -22 L140 -14 L118 30 Z" fill="#a06a3b"/><polygon points="120,-24 128,-40 136,-22" fill="#7a4a21"/>'
+      +'<path d="M96 12 Q112 -18 126 -30 L112 -34 Q96 -8 88 16 Z" fill="#5d3a1a"/><path d="M-2 22 Q-22 44 -14 72 L-2 70 Q-6 44 8 30 Z" fill="#5d3a1a"/>'
+      +'<g stroke="#a06a3b" stroke-width="11" stroke-linecap="round"><line x1="18" y1="54" x2="12" y2="96"/><line x1="38" y1="56" x2="44" y2="96"/><line x1="78" y1="56" x2="72" y2="96"/><line x1="96" y1="52" x2="104" y2="96"/></g>'
+      +'<circle cx="128" cy="-16" r="4" fill="#26313d"/><rect x="34" y="2" width="40" height="18" rx="5" fill="#d8232a"/></g>'
+      +scCarSide(302,160,.82,"#0a6ed1")+scTree(56,134,.95);
+    break;
+  case "emergency":
+    d=scSky()+scBuilding(6,48,74,104,"#a8c8e8")+scRoadSide()
+      +'<g transform="translate(120 140)"><rect x="0" y="-6" width="196" height="58" rx="14" fill="#fff" stroke="#b9c4d0" stroke-width="3"/><path d="M26 -6 Q36 -42 66 -44 L122 -44 Q152 -42 164 -6 Z" fill="#fff" stroke="#b9c4d0" stroke-width="3"/>'
+      +'<path d="M38 -12 Q46 -34 68 -36 L118 -36 Q140 -34 150 -12 Z" fill="#cfeaf7"/><rect y="24" width="196" height="13" fill="#d8232a"/>'
+      +'<rect x="76" y="-62" width="44" height="17" rx="7" fill="#0a6ed1"/><circle cx="98" cy="-70" r="17" fill="#0a6ed1" opacity=".3"/>'
+      +'<circle cx="42" cy="54" r="17" fill="#222"/><circle cx="42" cy="54" r="7" fill="#c9ced6"/><circle cx="156" cy="54" r="17" fill="#222"/><circle cx="156" cy="54" r="7" fill="#c9ced6"/></g>'
+      +scCarSide(330,164,.72,"#f7b731");
+    break;
+  case "police":
+    d=scSky()+scRoadSide()+scCarSide(64,150,1.05,"#26313d")
+      +'<rect x="96" y="118" width="58" height="14" rx="6" fill="#0a6ed1"/>'
+      +scPerson(306,166,1.15,"#0a4f9e")+'<rect x="290" y="104" width="32" height="10" rx="4" fill="#0a4f9e"/><path d="M318 140 L348 118" stroke="#0a4f9e" stroke-width="9" stroke-linecap="round"/>'
+      +scCone(238,192,1);
+    break;
+  case "documents":
+    d=scInterior(scDoc(128,106,1.05,"PERMIS",4)+scDoc(238,112,.92,"CARTE GRISE",3)+scShield(348,108,.95));
+    break;
+  case "insurance":
+    d=scInterior(scShield(140,104,1.25)+scCarSide(240,140,1.15,"#0a6ed1")
+      +'<g transform="translate(352 66)"><circle r="30" fill="#12805c"/><text y="8" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="sans-serif">2026</text></g>');
+    break;
+  case "points":
+    d=scInterior(scDoc(140,106,1.05,"PERMIS",3)
+      +'<g transform="translate(318 104)"><circle r="58" fill="#fff" stroke="#f7b731" stroke-width="8"/><text y="-2" text-anchor="middle" font-size="34" font-weight="900" fill="#33404f" font-family="sans-serif">12</text><text y="28" text-anchor="middle" font-size="17" font-weight="800" fill="#5b6b7c" font-family="sans-serif">points</text></g>');
+    break;
+  case "parking":
+    d=scSky()+scBuilding(330,40,104,112,"#f2c49b")+scRoadSide()
+      +'<g fill="#fff"><rect x="36" y="160" width="7" height="52"/><rect x="176" y="160" width="7" height="52"/><rect x="316" y="160" width="7" height="52"/></g>'
+      +scCarSide(52,152,1.0,"#e4572e")+scCarSide(192,152,1.0,"#0a6ed1")
+      +scSignPole(392,104,'<rect x="6" y="6" width="88" height="88" rx="10" fill="#0a5cb8"/><text x="50" y="72" text-anchor="middle" font-size="58" font-weight="800" fill="#fff" font-family="sans-serif">P</text>');
+    break;
+  case "door":
+    d=scSky()+scBuilding(360,48,76,104,"#a8c8e8")+scRoadSide()
+      +'<g transform="translate(110 128)"><path d="M10 44 Q14 26 40 22 L62 4 Q68 0 78 0 L118 0 Q128 0 136 8 L152 20 Q176 24 178 42 L176 54 L158 54 A16 16 0 0 0 126 54 L64 54 A16 16 0 0 0 32 54 L12 54 Z" fill="#e4572e"/>'
+      +'<path d="M66 20 L80 6 L96 6 L96 20 Z" fill="#cfeaf7"/><path d="M96 6 L150 34 L138 62 L96 34 Z" fill="#c94f24"/>'
+      +'<circle cx="48" cy="56" r="14" fill="#222"/><circle cx="48" cy="56" r="6" fill="#c9ced6"/><circle cx="142" cy="56" r="14" fill="#222"/><circle cx="142" cy="56" r="6" fill="#c9ced6"/></g>'
+      +scCyclist(330,160,.95);
+    break;
+  case "load":
+    d=scSky()+scHills()+scRoadSide(152)+scCarSide(120,148,1.25,"#0a6ed1")
+      +'<rect x="168" y="104" width="92" height="34" rx="10" fill="#33404f"/><rect x="182" y="112" width="64" height="7" rx="3" fill="#5b6b7c"/>'
+      +'<rect x="262" y="126" width="58" height="42" rx="5" fill="#c98d4b"/><path d="M262 140 h58 M291 126 v42" stroke="#a06a3b" stroke-width="5"/>'
+      +scTree(56,136,.95);
+    break;
+  case "mirror":
+    d=scInterior('<g transform="translate(150 104)"><rect x="-104" y="-58" width="208" height="116" rx="34" fill="#26313d"/><rect x="-92" y="-46" width="184" height="92" rx="26" fill="#bfe3f7"/>'
+      +'<polygon points="-92,46 -30,-46 34,-46 -8,46" fill="#4a5560"/><path d="M-46 46 L-2 -46" stroke="#fff" stroke-width="5" stroke-dasharray="14 12"/>'
+      +'<g transform="translate(38 -2) scale(.52)">'+scCarRear(0,0,1,"#e4572e")+'</g></g>'
+      +'<path d="M330 60 Q372 104 330 148" stroke="#f7b731" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M344 132 L328 154 L306 138 Z" fill="#f7b731"/>');
+    break;
+  case "seatbelt":
+    d=scInterior('<path d="M96 196 V84 Q96 44 150 40 L292 40 Q346 44 346 84 V196" fill="none" stroke="#33404f" stroke-width="17"/>'
+      +'<rect x="150" y="96" width="74" height="100" rx="18" fill="#5b6b7c"/>'
+      +'<circle cx="187" cy="78" r="27" fill="#f2c49b"/><path d="M160 74 Q187 44 214 74 L214 62 Q187 40 160 62 Z" fill="#5d3a1a"/>'
+      +'<path d="M152 196 L150 122 Q150 104 187 104 Q224 104 224 122 L222 196 Z" fill="#0a6ed1"/>'
+      +'<path d="M158 108 L220 176" stroke="#26313d" stroke-width="15"/><rect x="196" y="160" width="24" height="20" rx="4" fill="#d8232a"/>'
+      +'<circle cx="310" cy="150" r="42" fill="none" stroke="#33404f" stroke-width="13"/>');
+    break;
+  case "childseat":
+    d=scInterior('<rect x="118" y="52" width="118" height="144" rx="30" fill="#7b5ea7"/><rect x="140" y="76" width="74" height="104" rx="24" fill="#9578c4"/>'
+      +'<circle cx="177" cy="104" r="23" fill="#f2c49b"/><path d="M154 100 Q177 74 200 100 L200 88 Q177 68 154 88 Z" fill="#26313d"/>'
+      +'<path d="M146 180 L148 140 Q148 126 177 126 Q206 126 206 140 L208 180 Z" fill="#f7b731"/>'
+      +'<path d="M156 130 L198 172 M198 130 L156 172" stroke="#26313d" stroke-width="11"/>'
+      +'<rect x="272" y="96" width="86" height="100" rx="20" fill="#5b6b7c"/><rect x="288" y="66" width="54" height="42" rx="14" fill="#5b6b7c"/>');
+    break;
+  case "dashboard":
+    d='<rect width="440" height="220" fill="#26313d"/><path d="M30 196 Q60 96 220 92 Q380 96 410 196" fill="#33404f"/>'
+      +scGauge(140,142,.92,.55,"")+scGauge(300,142,.92,.3,"")
+      +'<g transform="translate(220 84)"><path d="M-16 12 L0 -16 L16 12 Z" fill="#f7b731"/><text y="9" text-anchor="middle" font-size="19" font-weight="900" fill="#26313d" font-family="sans-serif">!</text></g>'
+      +'<circle cx="220" cy="140" r="15" fill="#d8232a"/><text x="220" y="147" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="sans-serif">!</text>';
+    break;
+  case "tyre":
+    d=scInterior(scWheel(140,106,1.25)
+      +'<g transform="translate(316 100)"><rect x="-16" y="-58" width="32" height="76" rx="13" fill="#33404f"/><circle cy="34" r="34" fill="#fff" stroke="#33404f" stroke-width="7"/>'
+      +'<line x1="0" y1="34" x2="18" y2="16" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="34" r="6" fill="#33404f"/>'
+      +'<text y="94" text-anchor="middle" font-size="18" font-weight="800" fill="#33404f" font-family="sans-serif">pression</text></g>');
+    break;
+  case "engine":
+    d=scInterior('<g transform="translate(220 112)"><rect x="-104" y="-46" width="208" height="104" rx="16" fill="#5b6b7c"/><rect x="-78" y="-70" width="156" height="36" rx="12" fill="#33404f"/>'
+      +'<g fill="#8a97a5"><rect x="-88" y="-24" width="40" height="58" rx="7"/><rect x="-34" y="-24" width="40" height="58" rx="7"/><rect x="20" y="-24" width="40" height="58" rx="7"/></g>'
+      +'<circle cx="84" cy="18" r="24" fill="#f7b731"/><path d="M84 2 v32 M68 18 h32" stroke="#26313d" stroke-width="7"/>'
+      +'<rect x="-128" y="-8" width="26" height="52" rx="7" fill="#d8232a"/><rect x="102" y="-8" width="26" height="52" rx="7" fill="#26313d"/></g>');
+    break;
+  case "windshield":
+    d=scSky("snow")+scRoadSide(158)
+      +'<g transform="translate(110 66)"><path d="M14 92 Q20 58 58 52 L88 16 Q96 8 112 8 L168 8 Q184 8 196 20 L222 50 Q252 56 254 88 L252 104 L228 104 A19 19 0 0 0 190 104 L84 104 A19 19 0 0 0 46 104 L16 104 Z" fill="#0a6ed1"/>'
+      +'<path d="M92 50 L112 18 L140 18 L140 50 Z M148 18 L172 18 L196 50 L148 50 Z" fill="#e8f4fc"/>'
+      +'<path d="M96 48 L128 22 M108 50 L140 26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
+      +'<circle cx="65" cy="106" r="16" fill="#222"/><circle cx="209" cy="106" r="16" fill="#222"/></g>';
+    break;
+  case "airbag":
+    d=scInterior('<circle cx="140" cy="116" r="58" fill="none" stroke="#33404f" stroke-width="14"/><circle cx="140" cy="116" r="19" fill="#5b6b7c"/>'
+      +'<ellipse cx="292" cy="104" rx="82" ry="66" fill="#f2f5f8" stroke="#b9c4d0" stroke-width="4"/><ellipse cx="292" cy="104" rx="52" ry="40" fill="#e2eaf2"/>'
+      +'<text x="292" y="112" text-anchor="middle" font-size="21" font-weight="900" fill="#5b6b7c" font-family="sans-serif">AIRBAG</text>');
+    break;
+  case "horn":
+    d=scSky()+scBuilding(360,50,76,102,"#f2c49b")+scRoadSide()+scCarSide(96,150,1.15,"#e4572e")
+      +'<g stroke="#f7b731" stroke-width="8" fill="none" stroke-linecap="round"><path d="M286 92 Q312 122 286 152"/><path d="M318 74 Q362 122 318 170"/></g>'
+      +scPerson(372,174,.9,"#12805c");
+    break;
+  case "animal":
+    d=scInterior('<rect x="96" y="58" width="248" height="138" rx="24" fill="#5b6b7c"/><rect x="116" y="78" width="208" height="98" rx="18" fill="#8a97a5"/>'
+      +'<g transform="translate(220 128)"><ellipse cx="0" cy="18" rx="52" ry="30" fill="#c98d4b"/><circle cx="52" cy="-16" r="27" fill="#c98d4b"/><ellipse cx="72" cy="-6" rx="17" ry="12" fill="#e8c39a"/><circle cx="82" cy="-10" r="5" fill="#26313d"/><circle cx="48" cy="-24" r="4.5" fill="#26313d"/>'
+      +'<path d="M34 -38 Q20 -58 36 -62 Q52 -58 46 -36 Z" fill="#a06a3b"/><path d="M-48 6 Q-76 -8 -70 -34" stroke="#c98d4b" stroke-width="13" fill="none" stroke-linecap="round"/></g>');
+    break;
+  case "breakdown":
+    d=scSky("sunset")+scHills("#6a9e5f")+scRoadSide(150)+scCarSide(196,146,1.1,"#e4572e")
+      +'<path d="M84 196 L118 132 L152 196 Z" fill="none" stroke="#d8232a" stroke-width="13" stroke-linejoin="round"/>'
+      +scPerson(356,168,1.0,"#f7b731")+'<rect x="342" y="138" width="28" height="34" rx="6" fill="#d8e021" opacity=".9"/>';
+    break;
+  case "firstaid":
+    d=scInterior('<circle cx="140" cy="104" r="62" fill="#fff" stroke="#d8232a" stroke-width="7"/><path d="M126 62 h28 v28 h28 v28 h-28 v28 h-28 v-28 h-28 V90 h28 Z" fill="#d8232a"/>'
+      +'<g transform="translate(316 118)"><rect x="-72" y="-40" width="144" height="96" rx="14" fill="#d8232a"/><rect x="-72" y="-40" width="144" height="26" rx="13" fill="#b91c22"/>'
+      +'<path d="M-10 -24 h20 v14 h14 v20 H10 v14 H-10 V10 H-24 V-10 h14 Z" fill="#fff"/><path d="M-30 -40 Q0 -74 30 -40" stroke="#7a1218" stroke-width="9" fill="none"/></g>');
+    break;
+  case "accident":
+    d=scSky()+scHills()+scRoadSide(150)+scCarSide(56,146,1.1,"#e4572e")+scCarSide(252,146,1.1,"#0a6ed1")
+      +'<g transform="translate(220 108)"><path d="M0 -34 L9 -12 L32 -16 L15 -2 L26 16 L4 8 L-4 30 L-12 8 L-34 14 L-20 -3 L-36 -14 L-13 -13 Z" fill="#f7b731" stroke="#e4572e" stroke-width="4" stroke-linejoin="round"/></g>'
+      +scCone(120,198,.95)+scCone(330,198,.95);
+    break;
+  case "eco":
+    d=scSky()+scHills()+scRoadSide(152)+scCarSide(120,146,1.2,"#12805c")
+      +'<g transform="translate(352 82)"><path d="M0 44 Q-6 -34 58 -52 Q66 22 0 44 Z" fill="#57b368"/><path d="M2 42 Q24 0 54 -46" stroke="#2f8f46" stroke-width="6" fill="none"/></g>'
+      +scTree(58,138,1)+scTree(398,140,.9);
+    break;
+  case "fuel":
+    d=scInterior('<g transform="translate(150 104)"><rect x="-46" y="-66" width="92" height="132" rx="12" fill="#e4572e"/><rect x="-30" y="-50" width="60" height="42" rx="7" fill="#fff"/>'
+      +'<text y="-20" text-anchor="middle" font-size="25" font-weight="900" fill="#33404f" font-family="sans-serif">€</text>'
+      +'<path d="M46 -34 Q86 -30 82 18 L78 52" stroke="#33404f" stroke-width="13" fill="none"/><rect x="64" y="44" width="28" height="16" rx="5" fill="#33404f"/></g>'
+      +scCarSide(262,142,1.05,"#12805c"));
+    break;
+  default:
+    d=scSky()+scHills()+scRoadP()+scCarRear(172,140,.92,"#e4572e")+scTree(66,132,1)+scTree(368,130,1.05);
+  }
+  return '<svg viewBox="0 0 440 220" role="img" aria-label="illustration de la situation">'+d+'</svg>';
+}
+function scNorm(t){
+  return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+var SCENE_BY_SIGN={
+ "stop":"intersection","cedez":"intersection","sens-interdit":"city","oblig-droite":"intersection",
+ "virage":"rural","lim50":"city","parking":"parking","passage-pieton":"pedestrian",
+ "route-prioritaire":"rural","fin-prioritaire":"rural","depasse-interdit":"overtaking",
+ "stat-interdit":"parking","arret-interdit":"parking","feux":"trafficlight","enfants":"school",
+ "piste-cyclable":"cyclist","danger":"works","fin-interdictions":"rural","autoroute":"highway",
+ "double-sens":"rural","ralentisseur":"city","retrecissement":"works","contournement":"intersection",
+ "giratoire":"roundabout","zone30":"city","hopital":"firstaid"
+};
+var SCENE_RULES=[
+ [/donner a boire|hemorragie|inconscient|compressions|defibrillateur|brulure|etouffe|victime|blesse|samu|numero d'urgence|114|joindre les secours|porter secours|alerte aux secours/, "firstaid"],
+ [/alcool|ethylotest|stupefiant|cannabis|biere|verre standard|depistage/, "alcohol"],
+ [/medicament|pictogramme/, "meds"],
+ [/telephone|message|gps|ecouteurs|casque audio|manger ou boire/, "phone"],
+ [/fatigue|paupieres|baille|somnolence|vigilance|pause|endormi|vigilant/, "fatigue"],
+ [/ceinture/, "seatbelt"],
+ [/siege enfant|rehausseur|isofix|enfant de moins de 10|genoux|enfants doivent descendre|securite des enfants|proteger un enfant/, "childseat"],
+ [/airbag/, "airbag"],
+ [/appuie-tete/, "seatbelt"],
+ [/animal/, "animal"],
+ [/\bvoyant|tableau de bord/, "dashboard"],
+ [/pneu|roue de secours|crevaison|sculptures/, "tyre"],
+ [/distance de securite|colle le vehicule/, "distance"],
+ [/distance de freinage|distance d'arret|freinage/, "braking"],
+ [/temps de reaction|parcours|parcourue|seconde de reaction/, "reaction"],
+ [/champ visuel|acuite visuelle/, "vision"],
+ [/brouillard/, "fog"],
+ [/aquaplaning|pluie|mouillee|mouille|essuie-glace|glissante/, "rain"],
+ [/vitres|pare-brise|desembuer/, "windshield"],
+ [/neige|verglace|chaines|chaussettes|hiver|givré|givre|embue/, "snow"],
+ [/tunnel/, "tunnel"],
+ [/passage a niveau/, "levelcrossing"],
+ [/chantier|temporaire/, "works"],
+ [/vent lateral/, "wind"],
+ [/nuit|phares|ebloui|feux de croisement|eclairage|pleins phares|eclairee/, "night"],
+ [/giratoire|rond-point/, "roundabout"],
+ [/feu rouge|feu.*orange|feu jaune|feux tricolores|fleche.*feu|agent/, "trafficlight"],
+ [/poids lourd|camion|convoi exceptionnel|matieres dangereuses|matieres inflammables/, "truck"],
+ [/cycliste|velo|sait.*cyclable|sas velo/, "cyclist"],
+ [/ecole|enfants pres/, "school"],
+ [/stationnement|stationner|parking|double file|zone bleue|emplacement reserve|arret minute|creaneau|creneau/, "parking"],
+ [/pieton|passage pieton|canne blanche/, "pedestrian"],
+ [/bus/, "bus"],
+ [/tramway/, "tram"],
+ [/motard|deux-roues|cyclomoteur|trottinette|casque/, "moto"],
+ [/cheval|cavalier/, "horse"],
+ [/gyrophare|prioritaire|police|pompier/, "emergency"],
+ [/chargement|coffre|remorque|ptac|objets.*habitacle|objets laisses|passagers transportes/, "load"],
+ [/documents|papiers|controle.*presenter|immatriculation|vends ma voiture|permis non valide|categorie du vehicule|equipements.*obligatoires/, "documents"],
+ [/assurance|vignette verte/, "insurance"],
+ [/permis de conduire comporte|probatoire|points|amende|infraction|delit de fuite|contester|proprietaire.*amende/, "points"],
+ [/controle technique/, "engine"],
+ [/portiere/, "door"],
+ [/retroviseur|angle mort|angles morts/, "mirror"],
+ [/klaxon|avertisseur sonore/, "horn"],
+ [/triangle|gilet|arret d'urgence/, "breakdown"],
+ [/accident/, "accident"],
+ [/bruit anormal|vibration au freinage/, "engine"],
+ [/economis|ecoconduite|consommation|climatisation|crit'air|faibles emissions|pollution|covoiturage|electrique|recycl|vidange|dechet|bruit|echappement|transports en commun|couper le moteur|moteur froid|charges inutiles|fenetres ouvertes|entretien|itiner|agressive|rapports de vitesse|regulateur.*autoroute|lever le pied/, "eco"],
+ [/huile|moteur|batterie|courroie|filtre|amortisseur|direction|freins|liquide|pare-brise|fissure|aides a la conduite|abs|esp|regulateur|limiteur|demarrer avec des cables|lave-glace|vibration/, "engine"],
+ [/\bpanne\b/, "breakdown"],
+ [/hors agglomeration|route de campagne/, "rural"],
+ [/autoroute/, "highway"],
+ [/en agglomeration|entree d'agglomeration|zone de rencontre|en ville/, "city"],
+ [/montagne|lacets/, "mountain"],
+ [/depasser|depassement/, "overtaking"],
+ [/intersection|priorite a droite|tourner a gauche|ligne continue|ligne mixte|marquage|signalisation horizontale|double sens|zeb|voie d'insertion|sortir de l'autoroute|ralentissement|marche arriere|demi-tour|bande d'arret|vitesse minimale/, "intersection"],
+ [/stop|sens interdit/, "intersection"],
+ [/extincteur/, "breakdown"],
+ [/vitesse|km\/h|limitation|exces/, "speed"],
+ [/enfant/, "childseat"],
+ [/conducteur|conduite|volant|demarrer|poste de conduite|installation/, "reaction"]
+];
+var SCENE_BY_THEME={L:"intersection",C:"reaction",R:"rural",U:"pedestrian",D:"documents",A:"firstaid",P:"parking",M:"engine",S:"seatbelt",E:"eco"};
+function sceneFor(q){
+  if(q[7]&&SCENE_BY_SIGN[q[7]])return SCENE_BY_SIGN[q[7]];
+  var t=scNorm(q[2]);
+  for(var i=0;i<SCENE_RULES.length;i++)if(SCENE_RULES[i][0].test(t))return SCENE_RULES[i][1];
+  var all=t+" "+scNorm(q[3].join(" "));
+  for(var j=0;j<SCENE_RULES.length;j++)if(SCENE_RULES[j][0].test(all))return SCENE_RULES[j][1];
+  return SCENE_BY_THEME[q[0]]||"rural";
+}
+
 /* ============ État (session) ============ */
 var profiles={moi:{name:"Moi 我",answered:0,correct:0,best:null,wrong:{},exams:0},
               ami:{name:"Mon ami 朋友",answered:0,correct:0,best:null,wrong:{},exams:0}};
@@ -633,7 +1170,8 @@ function home(){
     +'<p class="zh">🇫🇷 法语出题 · 答完才出中文解析 — 和真考试一样练，练的都是考点。</p>'
     +'<p class="zh">🔊 每题先用法语朗读题目和选项，读完秒表才开始 20 秒倒计时；最后 5 秒秒表会晃、丁丁提醒，最后一声最大。</p>'
     +'<div class="badges"><span class="badge">'+Q.length+' questions 原创题</span><span class="badge">Examen blanc : 40 questions</span>'
-    +'<span class="badge">🔊 朗读后 20 s / question</span><span class="badge">Réussite : 35/40 及格</span></div></div>';
+    +'<span class="badge">🔊 朗读后 20 s / question</span><span class="badge">Réussite : 35/40 及格</span></div>'
+    +'<div class="hero-scene">'+sceneSVG("highway")+'</div></div>';
   h+='<div class="bar"><div class="profiles">'
     +'<button class="chip'+(cur==="moi"?" on":"")+'" onclick="setProfile(\'moi\')">🙋 Moi 我</button>'
     +'<button class="chip'+(cur==="ami"?" on":"")+'" onclick="setProfile(\'ami\')">🧑‍🤝‍🧑 Mon ami 朋友</button></div>'
@@ -988,7 +1526,8 @@ function renderQ(){
     +'<button class="mini" data-voice-btn onclick="toggleVoice()"></button>'
     +'<button class="mini" data-sound-btn onclick="toggleSound()"></button>'
     +'</div></div>';
-  if(q[7]&&SIGNS[q[7]])h+='<div class="signbox">'+SIGNS[q[7]]+'</div>';
+  h+='<div class="scenebox">'+sceneSVG(sceneFor(q))
+    +((q[7]&&SIGNS[q[7]])?'<div class="scene-sign">'+SIGNS[q[7]]+'</div>':'')+'</div>';
   h+='<p class="qtext" id="qtext">'+esc(q[2])+'</p>';
   h+='<p class="qhint">'+(multi?"Plusieurs réponses possibles — coche toutes les bonnes. 多选：选出所有正确答案":"Une seule bonne réponse. 单选")+'</p>';
   h+='<div class="opts" id="opts">';
