@@ -693,7 +693,7 @@ var voiceOn=true, soundOn=true;
 var timerId=null, timeLeft=ANSWER_SECONDS, deadline=0, lastWholeSec=ANSWER_SECONDS;
 var watchState="idle", expired=false;
 var speechGen=0, reading=false;
-var audioCtx=null;
+var audioCtx=null, currentUtterance=null;
 
 function refreshToggles(){
   document.querySelectorAll("[data-voice-btn]").forEach(function(b){
@@ -829,13 +829,30 @@ function readQuestionThenTimer(){
       if(done)return; done=true; clearTimeout(safety);
       if(gen===speechGen)nextSeg();
     }
-    try{
-      var u=new SpeechSynthesisUtterance(seg.text);
-      u.lang="fr-FR"; u.rate=0.95; u.pitch=1;
-      var v=frenchVoice(); if(v)u.voice=v;
-      u.onend=finishSeg; u.onerror=finishSeg;
-      window.speechSynthesis.speak(u);
-    }catch(e){finishSeg()}
+    var retried=false;
+    function speakOnce(useVoice){
+      try{
+        var u=new SpeechSynthesisUtterance(seg.text);
+        currentUtterance=u; /* garder une référence : sinon Chrome peut le jeter */
+        u.lang="fr-FR"; u.rate=0.95; u.pitch=1; u.volume=1;
+        if(useVoice){var v=frenchVoice(); if(v)u.voice=v;}
+        u.onend=finishSeg;
+        u.onerror=function(){
+          if(!retried&&gen===speechGen){retried=true; setTimeout(function(){speakOnce(false)},300);}
+          else finishSeg();
+        };
+        if(window.speechSynthesis.paused)window.speechSynthesis.resume();
+        window.speechSynthesis.speak(u);
+        /* filet : si rien ne démarre (bug Chrome après cancel), réessayer sans voix imposée */
+        setTimeout(function(){
+          if(done||gen!==speechGen||retried)return;
+          if(!window.speechSynthesis.speaking&&!window.speechSynthesis.pending){
+            retried=true; speakOnce(false);
+          }
+        },1600);
+      }catch(e){finishSeg()}
+    }
+    speakOnce(true);
   }
   setTimeout(function(){if(gen===speechGen)nextSeg()},260);
 }
@@ -846,6 +863,12 @@ function replayQuestion(){
 }
 function beginQuestion(){
   ensureAudio(); /* appelé depuis un clic : débloque le son sur mobile */
+  try{
+    if(window.speechSynthesis){
+      window.speechSynthesis.getVoices();
+      if(window.speechSynthesis.paused)window.speechSynthesis.resume();
+    }
+  }catch(e){}
   readQuestionThenTimer();
 }
 
