@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Code de la route — Entraînement ETG</title>
+<style>
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --surface2:#e6edf6; --ink:#14202e; --muted:#5b6b7c;
+  --line:#d3dde8; --blue:#0b4f9e; --blue2:#0a6ed1; --red:#d8232a; --green:#12805c;
+  --amber:#b97a06; --amber-bg:#fdf3e0; --green-bg:#e2f4ec; --red-bg:#fde8e9;
+  --shadow:0 2px 10px rgba(16,42,72,.10); --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0d141d;--surface:#16212e;--surface2:#1d2c3d;--ink:#e8f0f8;--muted:#9db0c3;
+  --line:#2b3e52;--blue:#5aa9ec;--blue2:#3d8fd9;--red:#ff6b70;--green:#3ecf9b;--amber:#f2b64c;
+  --amber-bg:#33270f;--green-bg:#10301f;--red-bg:#38181a;--shadow:0 2px 10px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.5}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 56px}
+.hero{background:linear-gradient(135deg,#0a3d7c,#0a6ed1 70%);color:#fff;border-radius:22px;
+  padding:26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:50%;
+  border:26px solid rgba(255,255,255,.14)}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,38px);letter-spacing:.2px;position:relative;z-index:1}
+.hero p{margin:0;opacity:.92;max-width:640px;position:relative;z-index:1}
+.hero .zh{font-size:15px;margin-top:8px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;
+  padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.profiles{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:8px 18px;font-weight:700}
+.chip.on{border-color:var(--blue2);background:var(--surface2);color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;color:var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}
+h2{font-size:21px;margin:26px 0 12px}
+h2 .zh{color:var(--muted);font-size:15px;font-weight:500;margin-left:8px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mode{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;color:var(--ink);box-shadow:var(--shadow);display:block;width:100%}
+.mode:hover{border-color:var(--blue2)}
+.mode .ic{font-size:30px;display:block;margin-bottom:8px}
+.mode b{font-size:18px;display:block}
+.mode small{color:var(--muted);display:block;margin-top:4px;font-size:14px}
+.mode.primary{background:linear-gradient(135deg,#0a3d7c,#0a6ed1);color:#fff;border:none}
+.mode.primary small{color:#d7e9fb}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.theme{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink);width:100%}
+.theme:hover{border-color:var(--blue2)}
+.theme .code{flex:0 0 42px;height:42px;border-radius:12px;background:var(--surface2);color:var(--blue);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.theme b{display:block;font-size:15.5px}
+.theme small{color:var(--muted)}
+.theme .n{margin-left:auto;font-weight:800;color:var(--blue);white-space:nowrap}
+.hidden{display:none!important}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.qtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tag{background:var(--surface2);color:var(--blue);font-weight:700;font-size:13px;padding:4px 11px;border-radius:999px}
+.tag.warn{background:var(--amber-bg);color:var(--amber)}
+.timer{margin-left:auto;font-weight:800;font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+/* 秒表 + 朗读 */
+.watchbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--surface2);
+  border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.stopwatch{position:relative;flex:0 0 auto;width:86px;height:98px}
+.stopwatch svg{width:86px;height:98px;display:block;overflow:visible}
+.stopwatch .case{fill:var(--surface);stroke:var(--blue);stroke-width:4}
+.stopwatch .crown{fill:var(--blue)}
+.stopwatch .ticks{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5.35;opacity:.65}
+.stopwatch .arc{fill:none;stroke:var(--blue2);stroke-width:5;stroke-linecap:round}
+.stopwatch .hand{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.stopwatch .pin{fill:var(--ink)}
+#watchHand{transform-origin:50px 60px}
+.watch-num{position:absolute;left:0;right:0;top:53px;text-align:center;font-weight:900;font-size:24px;
+  color:var(--blue);font-variant-numeric:tabular-nums;line-height:1;pointer-events:none}
+.stopwatch.reading .case{stroke:var(--amber)}
+.stopwatch.reading{animation:watchBreathe 1.6s ease-in-out infinite}
+.stopwatch.urgent{animation:watchShake .45s ease-in-out infinite}
+.stopwatch.urgent .case{stroke:var(--red)}
+.stopwatch.urgent .arc{stroke:var(--red)}
+.stopwatch.urgent .watch-num{color:var(--red);animation:numPulse .5s ease-in-out infinite}
+@keyframes watchShake{0%,100%{transform:rotate(-4deg) translateX(-1px)}50%{transform:rotate(4deg) translateX(1px)}}
+@keyframes watchBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes numPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){
+  .stopwatch.urgent,.stopwatch.reading,.stopwatch.urgent .watch-num{animation-duration:1.2s}
+}
+.watch-info{flex:1 1 150px;min-width:140px}
+.watch-info b{display:block;font-size:16.5px}
+.watch-info span{color:var(--muted);font-size:13.5px;display:block;margin-top:2px}
+.watch-info .progress{margin:10px 0 0}
+.watch-controls{display:flex;flex-wrap:wrap;gap:8px}
+.mini{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:7px 14px;font-weight:700;font-size:14px;min-height:40px}
+.mini.on{border-color:var(--blue2);background:var(--surface);color:var(--blue)}
+.mini.off{opacity:.55}
+.qtext.reading{background:var(--amber-bg);border-radius:10px;padding:4px 8px;margin-left:-8px;margin-right:-8px}
+.opt.reading{border-color:var(--amber);background:var(--amber-bg)}
+.progress{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;background:var(--blue2);border-radius:99px;transition:width .3s}
+.progress i.time{background:var(--amber)}
+.signbox{display:flex;justify-content:center;padding:14px;margin:0 0 16px;background:var(--surface2);border-radius:16px}
+.signbox svg{width:150px;height:150px}
+.scenebox{display:flex;justify-content:center;padding:8px;margin:0 0 16px;background:var(--surface2);border-radius:16px}
+.scenebox svg{width:min(440px,100%);height:auto}
+.qtext{font-size:clamp(19px,3.4vw,24px);font-weight:700;margin:0 0 6px}
+.qhint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);
+  border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font-size:16.5px}
+.opt .letter{flex:0 0 30px;height:30px;border-radius:50%;background:var(--surface2);color:var(--blue);
+  display:flex;align-items:center;justify-content:center;font-weight:800}
+.opt.sel{border-color:var(--blue2);background:var(--surface2)}
+.opt.sel .letter{background:var(--blue2);color:#fff}
+.opt.good{border-color:var(--green);background:var(--green-bg)}
+.opt.good .letter{background:var(--green);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--red-bg)}
+.opt.bad .letter{background:var(--red);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.feedback{border-radius:14px;padding:16px 18px;margin-top:16px;font-size:15.5px}
+.feedback.ok{background:var(--green-bg);border:1px solid var(--green)}
+.feedback.ko{background:var(--red-bg);border:1px solid var(--red)}
+.feedback b.t{display:block;font-size:17px;margin-bottom:6px}
+.feedback .vocab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:none;border-radius:13px;padding:13px 24px;font-weight:800;font-size:16px;background:var(--blue2);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--surface);color:var(--blue);border:2px solid var(--line)}
+.btn.red{background:var(--red)}
+.scorebig{text-align:center;padding:10px 0 4px}
+.scorebig .num{font-size:64px;font-weight:900;color:var(--blue);line-height:1}
+.scorebig .verdict{font-size:20px;font-weight:800;margin-top:8px}
+.pass{color:var(--green)} .fail{color:var(--red)}
+.breakdown{display:grid;gap:7px;margin:18px 0}
+.brow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:14.5px}
+.brow .track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.brow .track i{display:block;height:100%;background:var(--blue2)}
+.review{display:grid;gap:12px;margin-top:14px}
+.rev{border:1px solid var(--line);border-radius:14px;padding:15px 17px;background:var(--surface)}
+.rev .rq{font-weight:700}
+.rev .ra{font-size:14.5px;margin-top:6px}
+.rev .rzh{color:var(--muted);font-size:14.5px;margin-top:6px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.signcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center}
+.signcard svg{width:96px;height:96px}
+.signcard b{display:block;font-size:14.5px;margin-top:8px}
+.signcard span{color:var(--muted);font-size:13.5px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);font-size:15px}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);color:var(--blue)}
+tr:last-child td{border-bottom:none}
+.tablewrap{overflow-x:auto;border-radius:14px}
+footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:36px}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .qcard{padding:16px}
+  .btn{flex:1}
+  .signbox svg{width:120px;height:120px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* ============ Thèmes officiels ETG ============ */
+var THEMES={
+ L:{fr:"La circulation routière",zh:"交通规则 · 路标优先权速度",exam:4},
+ C:{fr:"Le conducteur",zh:"驾驶员 · 酒精疲劳警觉",exam:10},
+ R:{fr:"La route",zh:"道路 · 天气夜间高速",exam:4},
+ U:{fr:"Les autres usagers",zh:"其他道路使用者",exam:4},
+ D:{fr:"Notions diverses",zh:"法规常识 · 证件扣分处罚",exam:4},
+ A:{fr:"Les premiers secours",zh:"急救",exam:1},
+ P:{fr:"Prendre et quitter son véhicule",zh:"上车下车 · 停车",exam:3},
+ M:{fr:"La mécanique et les équipements",zh:"车辆机械与设备",exam:4},
+ S:{fr:"La sécurité des passagers et du véhicule",zh:"乘客与车辆安全",exam:3},
+ E:{fr:"L'environnement",zh:"环保驾驶",exam:3}
+};
+var PARTS={
+ 1:{fr:"Reconnaître les panneaux",zh:"认路标",ic:"🛑"},
+ 2:{fr:"Analyser les situations",zh:"辨认情况",ic:"👀"},
+ 3:{fr:"Règles et vitesses",zh:"规则与速度",ic:"📏"},
+ 4:{fr:"Sécurité et véhicule",zh:"安全与车辆",ic:"🦺"}
+};
+/* Question: [thème, partie, question FR, [options FR], [bonnes réponses], explication ZH, vocabulaire, panneau?, scène?] */
+var Q=[
+/* ===== L : Circulation routière ===== */
+["L",1,"Que signifie ce panneau ?",["Arrêt obligatoire à l'intersection","Cédez le passage","Stationnement interdit"],[0],"STOP：必须在路口前完全停车，确认安全后再走。只减速不停车算闯 STOP，扣4分。","un arrêt = 停车；obligatoire = 强制的","stop"],
+["L",1,"Que signifie ce panneau ?",["Route prioritaire","Cédez le passage : je laisse passer les usagers de la route abordée","Sens interdit"],[1],"倒三角是让行标志：让优先道路上的车先走，自己不用必须停车，但必须让行。","cédez le passage = 让行","cedez"],
+["L",1,"Que signifie ce panneau ?",["Interdiction de tourner à gauche","Sens interdit : je ne peux pas m'engager dans cette rue","Fin de toutes les interdictions"],[1],"红圈白横杠 = 禁止驶入（单行道出口）。开进去是逆行，扣4分。","le sens interdit = 禁止驶入","sens-interdit"],
+["L",1,"Ce panneau rond à fond bleu avec une flèche blanche vers la droite signifie :", ["Interdiction de tourner à droite","Obligation de tourner à droite","Direction conseillée seulement"],[1],"蓝色圆形 = 义务标志，必须按箭头方向行驶，不是建议。","une obligation = 义务；conseillée = 建议的","oblig-droite"],
+["L",1,"Ce panneau triangulaire annonce :", ["Un danger : un virage dangereux à droite","Une interdiction de tourner","Une priorité à droite"],[0],"红边三角形 = 危险警告。这个是前方右急弯，提前减速。","un virage = 弯道；dangereux = 危险的","virage"],
+["L",1,"Que signifie ce panneau ?",["Limitation de vitesse à 50 km/h minimum","Vitesse limitée à 50 km/h maximum","Fin de limitation à 50"],[1],"红圈数字 = 最高限速 50，不能超过。","la vitesse limitée = 限速","lim50"],
+["L",1,"Ce panneau bleu carré avec un « P » blanc indique :", ["Un parking autorisé","Un stationnement interdit","Un passage piéton"],[0],"蓝色方形 = 指示标志，P 表示允许停车的停车场。","un parking = 停车场","parking"],
+["L",1,"Que signifie ce panneau ?",["Passage pour piétons","Interdiction aux piétons","Zone piétonne"],[0],"蓝底三角形里的人行横道 = 前方人行横道，注意行人。","un piéton = 行人","passage-pieton"],
+["L",1,"Ce panneau en losange jaune signifie :", ["Je suis sur une route à caractère prioritaire","Je dois céder le passage à chaque intersection","La route est fermée"],[0],"黄菱形 = 我在优先道路上，路口不用让右侧来车（除非标志结束）。","prioritaire = 优先的","route-prioritaire"],
+["L",1,"Que signifie ce panneau barré d'un trait noir ?", ["Fin de la route prioritaire","Interdiction de dépasser","Fin d'agglomération"],[0],"黄菱形加黑斜杠 = 优先道路结束，之后路口恢复右侧优先等规则。","la fin = 结束","fin-prioritaire"],
+["L",1,"Ce panneau rond rouge avec deux voitures côte à côte signifie :", ["Dépassement interdit pour tous les véhicules","Dépassement interdit aux poids lourds seulement","Circulation à double sens"],[0],"禁止超车标志，对所有车辆有效，直到解除标志或下一个路口。","dépasser = 超车","depasse-interdit"],
+["L",1,"Que signifie ce panneau ?", ["Stationnement interdit","Arrêt et stationnement interdits","Stationnement réservé"],[0],"蓝底红圈单斜杠 = 禁止停车（可以短暂停靠上下人），双斜杠才是停靠也禁止。","le stationnement = 停车；l'arrêt = 短暂停靠","stat-interdit"],
+["L",1,"Ce panneau avec une croix rouge sur fond bleu signifie :", ["Arrêt et stationnement interdits","Stationnement gênant seulement","Zone de livraison"],[0],"红叉 = 禁止停靠也禁止停车，连上下人都不行。","gênant = 妨碍的","arret-interdit"],
+["L",1,"Que signifie ce panneau triangulaire avec un feu tricolore ?", ["Feux tricolores à proximité : je me prépare à ralentir","Feu vert garanti","Contrôle de vitesse"],[0],"前方有红绿灯，提前松油门准备停车。","à proximité = 在附近","feux"],
+["L",1,"Ce panneau triangulaire avec des enfants qui courent annonce :", ["Une sortie d'école ou un lieu fréquenté par des enfants","Un terrain de jeux interdit aux voitures","Une zone piétonne"],[0],"前方学校/儿童常出没，减速并随时准备刹车。","fréquenté par = 常有…出没","enfants"],
+["L",1,"Que signifie ce panneau bleu rond avec un vélo blanc ?", ["Piste ou bande cyclable obligatoire pour les cyclistes","Interdiction aux vélos","Parking à vélos"],[0],"蓝色圆形自行车 = 自行车必须走的专用道，汽车不能开上去。","une piste cyclable = 自行车道","piste-cyclable"],
+["L",1,"Ce panneau triangulaire avec un point d'exclamation signifie :", ["Danger non précisé, précisé par un panonceau","Attention, contrôle de police","Route en mauvais état seulement"],[0],"感叹号 = 其他危险，具体危险看下面的附加小牌（panonceau）。","un panonceau = 附加标志牌","danger"],
+["L",1,"Que signifie ce panneau rond à fond blanc barré de noir ?", ["Fin de toutes les interdictions précédemment signalées","Sens interdit","Fin d'autoroute"],[0],"白底黑斜杠 = 之前所有禁令解除（限速、禁止超车等），但不解除停车禁令。","précédemment = 之前","fin-interdictions"],
+["L",1,"Ce panneau bleu avec une autoroute blanche indique :", ["Le début d'une autoroute et ses règles spécifiques","Une route à 110 km/h seulement","Un péage obligatoire"],[0],"高速开始：限速130、禁止行人自行车、禁止掉头倒车等规则生效。","un péage = 收费站","autoroute"],
+["L",1,"Que signifie ce panneau triangulaire avec deux flèches opposées ?", ["Circulation dans les deux sens","Dépassement autorisé des deux côtés","Rétrécissement de chaussée"],[0],"前方双向行驶（之前可能是单行或分隔道路），注意对向来车。","dans les deux sens = 双向","double-sens"],
+["L",2,"À une intersection sans aucun panneau ni marquage, qui passe en premier ?", ["Le véhicule qui arrive le plus vite","Je cède le passage au véhicule venant de ma droite","Je passe toujours en premier si je vais tout droit"],[1],"无标志路口 = 右侧优先（priorité à droite），必须让右方来车。","céder le passage = 让行"],
+["L",2,"Le feu passe à l'orange fixe. Je suis encore loin de l'intersection, je peux m'arrêter en sécurité :", ["Je passe en accélérant","Je m'arrête","Je passe si aucun véhicule n'arrive en face"],[1],"黄灯 = 必须停车，只有在无法安全停车时才能通过。加速抢黄灯是违规。","en sécurité = 安全地"],
+["L",2,"Un feu rouge clignotant signifie :", ["Je ralentis et je passe avec prudence","Arrêt obligatoire, puis je passe si la voie est libre","Le feu est en panne, priorité à droite"],[1],"红灯闪烁（铁路道口、桥梁等）= 必须停车，确认无危险后才能走。","clignotant = 闪烁的"],
+["L",2,"Un feu jaune clignotant à une intersection signifie :", ["Je m'arrête obligatoirement","Je passe avec prudence en respectant les règles de priorité habituelles","J'ai la priorité sur tout le monde"],[1],"黄闪 = 谨慎通过，优先权按标志/右侧优先的常规规则。","avec prudence = 谨慎地"],
+["L",2,"Dans un carrefour giratoire signalé par un panneau « cédez le passage », la priorité est à :", ["Ceux qui entrent dans l'anneau","Ceux qui circulent déjà dans l'anneau","Ceux qui viennent de la droite"],[1],"环岛（giratoire）入口让行，环内车辆优先。注意和老式 rond-point（右侧优先）区别。","un carrefour giratoire = 环岛"],
+["L",2,"Je veux tourner à gauche à une intersection. Un véhicule arrive en face tout droit :", ["Je passe avant lui car je tourne","Je le laisse passer avant de tourner","Nous passons en même temps"],[1],"左转必须让对向直行车先走。","en face = 对面"],
+["L",2,"Une ligne continue blanche au sol :", ["Je peux la franchir pour dépasser un vélo lent","Je ne dois ni la franchir ni la chevaucher","Je peux la chevaucher mais pas la franchir"],[1],"实线禁止跨越也禁止压线。跨越扣3分，压线扣1分。例外：避让障碍等极少数情况。","franchir = 跨越；chevaucher = 压线"],
+["L",2,"Une ligne mixte : continue de mon côté, discontinue de l'autre. Je peux dépasser ?", ["Oui, la ligne discontinue m'autorise","Non, c'est la ligne la plus proche de moi qui compte : elle est continue","Oui, si la visibilité est bonne"],[1],"混合线看离自己最近的那条：自己这边是实线就不能超，对面可以。","mixte = 混合的"],
+["L",3,"Hors agglomération, sur une route à double sens sans séparateur, la vitesse maximale est de :", ["90 km/h partout","80 km/h, sauf si un panneau indique 90","70 km/h"],[1],"普通双向公路默认80，部分省份路段标90才可以开90。","un séparateur = 分隔带"],
+["L",3,"Sur autoroute, par temps sec, la vitesse maximale autorisée est de :", ["110 km/h","130 km/h","120 km/h"],[1],"高速晴天130。","par temps sec = 晴天干燥时"],
+["L",3,"Sur une route à chaussées séparées (voie rapide) hors autoroute, par temps sec, je peux rouler à :", ["90 km/h","100 km/h","110 km/h"],[2],"有中央分隔的快速路晴天110，雨天100。","une chaussée séparée = 分隔式车道"],
+["L",3,"En agglomération, sans panneau contraire, la vitesse est limitée à :", ["30 km/h","50 km/h","70 km/h"],[1],"市区默认50；很多市区已降到30，看标志。","une agglomération = 市区/建成区"],
+["L",3,"Dans une zone de rencontre, la vitesse maximale est de :", ["10 km/h","20 km/h","30 km/h"],[1],"zone de rencontre 行人优先，限速20。","une zone de rencontre = 人车共享区"],
+["L",3,"Par temps de pluie, sur autoroute, la vitesse maximale devient :", ["130 km/h","110 km/h","100 km/h"],[1],"雨天高速降到110；快速路100；普通公路80不变；市区50不变。","par temps de pluie = 雨天"],
+["L",3,"En cas de brouillard avec une visibilité inférieure à 50 mètres, la vitesse maximale est de :", ["50 km/h sur toutes les routes","70 km/h sur autoroute","30 km/h partout"],[0],"能见度<50米，所有道路限速50。","le brouillard = 雾；la visibilité = 能见度"],
+["L",3,"Un conducteur en période probatoire (jeune conducteur) sur autoroute par temps sec est limité à :", ["130 km/h","110 km/h","100 km/h"],[1],"新手期（probatoire）高速110，快速路100，普通公路80，市区50。","probatoire = 实习/新手期"],
+["L",2,"Pour dépasser, je dois en principe passer par :", ["La droite si la voie est libre","La gauche","Le côté où il y a le plus de place"],[1],"超车原则上从左侧。只有前车左转且已靠左等情况才从右侧通过。","en principe = 原则上"],
+["L",2,"Je peux dépasser par la droite lorsque :", ["Le véhicule devant moi roule lentement","Le véhicule devant moi a signalé qu'il tourne à gauche et s'est porté à gauche","La voie de droite est libre sur autoroute"],[1],"前车打左灯并靠左准备左转时，可以从右侧通过。高速右侧超车是违规（扣3分）。","se porter à gauche = 靠向左侧"],
+["L",2,"Avant de dépasser, je dois vérifier :", ["Uniquement le rétroviseur intérieur","Les rétroviseurs, l'angle mort, et que la voie est libre assez loin","Seulement qu'il n'y a pas de panneau d'interdiction"],[1],"超车前看后视镜+盲区+确认前方有足够距离完成超车。","l'angle mort = 盲区"],
+["L",2,"Sur autoroute, la voie la plus à gauche est réservée :", ["Aux véhicules lents","Aux dépassements ; je dois me rabattre à droite ensuite","Aux poids lourds"],[1],"高速左侧车道只用于超车，超完回右侧。长期占左道违规。","se rabattre = 回到原车道"],
+["L",2,"Un véhicule d'intérêt général prioritaire (gyrophare bleu et avertisseur deux tons) arrive derrière moi :", ["Je continue, il me dépassera","Je facilite son passage, au besoin en m'arrêtant","Je roule plus vite pour le laisser passer"],[1],"警车消防救护鸣笛闪蓝灯 = 必须让行，必要时靠边停车。","faciliter = 方便/让行"],
+["L",3,"Le panneau d'entrée d'agglomération (nom de la commune sur fond blanc) implique :", ["Limitation à 50 km/h et interdiction de klaxonner sauf danger immédiat","Limitation à 30 km/h","Priorité à droite partout"],[0],"进入市区标志 = 限速50 + 禁止鸣笛（除非立即危险）。","klaxonner = 按喇叭"],
+["L",2,"À un passage piéton sans feu, un piéton s'engage ou manifeste l'intention de traverser :", ["Je passe s'il n'est pas encore sur ma voie","Je m'arrête pour le laisser traverser","Je klaxonne pour qu'il attende"],[1],"行人已进入或表现出要过马路的意图，必须停车让行，不让扣6分。","manifester l'intention = 表现出意图"],
+["L",2,"Le sas vélo, zone devant la ligne d'arrêt au feu, est réservé :", ["Aux motos","Aux cyclistes, je ne dois pas m'y arrêter","Aux livraisons"],[1],"红绿灯前的自行车等候区汽车不能停，停了算闯红灯。","un sas vélo = 自行车等候区"],
+["L",2,"Une flèche verte/orange clignotante à un feu rouge (flèche d'anticipation) m'autorise à :", ["Passer dans la direction de la flèche en cédant le passage aux piétons et aux véhicules prioritaires","Passer sans m'arrêter ni regarder","Tourner dans toutes les directions"],[0],"箭头灯亮可以按箭头方向走，但必须让行人和优先车辆。","une flèche d'anticipation = 提前箭头灯"],
+/* ===== C : Conducteur ===== */
+["C",3,"Le taux d'alcool maximal autorisé pour un conducteur expérimenté est de :", ["0,8 g/L de sang","0,5 g/L de sang","0,2 g/L de sang"],[1],"普通驾驶员血液酒精<0.5g/L；新手期0.2g/L。0.5–0.8违规扣6分，≥0.8是犯罪（délit）。","le taux d'alcool = 酒精含量"],
+["C",3,"Pendant la période probatoire, le taux d'alcool maximal autorisé est de :", ["0,5 g/L de sang","0,2 g/L de sang","0 g/L exactement"],[1],"新手期0.2g/L，基本等于不能喝（一杯就可能超）。","probatoire = 新手期"],
+["C",3,"À partir de quel taux d'alcool la conduite devient-elle un délit ?", ["0,5 g/L","0,8 g/L","1,2 g/L"],[1],"≥0.8g/L是犯罪，可能吊销驾照、罚款4500欧、甚至监禁。","un délit = 轻罪/犯罪"],
+["C",3,"L'alcool s'élimine du sang à un rythme d'environ :", ["0,10 à 0,15 g/L par heure","0,5 g/L par heure","1 g/L par heure"],[0],"酒精代谢约每小时0.10–0.15g/L，咖啡、冷水澡都不能加速，只能等。","s'éliminer = 被代谢掉"],
+["C",3,"Un verre standard d'alcool (25 cl de bière, 10 cl de vin) fait monter l'alcoolémie d'environ :", ["0,05 g/L","0,20 à 0,25 g/L","0,5 g/L"],[1],"一杯标准酒约升0.20–0.25g/L，两杯就接近0.5限值。","l'alcoolémie = 血液酒精浓度"],
+["C",3,"Après avoir bu, le pic d'alcoolémie est atteint environ :", ["Immédiatement","30 minutes après à jeun, environ 1 heure pendant un repas","3 heures après"],[1],"空腹约30分钟达峰值，吃饭时约1小时。刚喝完测不准不代表没事。","à jeun = 空腹；le pic = 峰值"],
+["C",2,"Je suis fatigué, mes paupières sont lourdes sur autoroute. La bonne réaction :", ["Ouvrir la fenêtre et monter le volume de la radio","M'arrêter sur une aire et faire une pause, voire une sieste de 15-20 minutes","Rouler plus vite pour arriver plus tôt"],[1],"疲劳唯一有效办法是停车休息/小睡。开窗听音乐只能短暂掩盖。","une sieste = 小睡；une aire = 服务区"],
+["C",3,"Sur long trajet, il est recommandé de faire une pause :", ["Toutes les 4 heures","Toutes les 2 heures environ","Uniquement quand on a faim"],[1],"长途每2小时休息至少15分钟。","un long trajet = 长途"],
+["C",3,"Le temps de réaction moyen d'un conducteur en bonne forme est d'environ :", ["0,2 seconde","1 seconde","2 secondes"],[1],"反应时间约1秒；疲劳、酒精、手机都会延长。","le temps de réaction = 反应时间"],
+["C",3,"À 90 km/h, pendant 1 seconde de réaction, je parcours environ :", ["9 mètres","25 mètres","45 mètres"],[1],"90km/h = 25m/s，反应1秒走25米。公式：速度÷3.6。","parcourir = 行驶（距离）"],
+["C",3,"À 50 km/h, la distance d'arrêt sur route sèche est d'environ :", ["12 mètres","25 à 28 mètres","50 mètres"],[1],"50km/h停车距离约25–28米（反应约14米+刹车约13米）。","la distance d'arrêt = 停车总距离"],
+["C",3,"À 130 km/h, la distance d'arrêt sur route sèche est d'environ :", ["70 mètres","120 mètres","180 mètres"],[1],"130km/h停车距离约120米，所以高速要留大车距。","environ = 大约"],
+["C",3,"Sur route mouillée, la distance de freinage :", ["Reste la même","Est environ doublée","Est réduite de moitié"],[1],"湿路面刹车距离约翻倍，雨天必须拉大车距、降速。","mouillée = 潮湿的；le freinage = 刹车"],
+["C",3,"La distance de sécurité avec le véhicule qui me précède doit correspondre au moins à :", ["1 seconde de trajet","2 secondes de trajet","La longueur de ma voiture"],[1],"安全车距至少2秒。高速上看应急车道标线：留两个标线段。","la distance de sécurité = 安全车距"],
+["C",3,"Sur autoroute, pour vérifier ma distance de sécurité, je peux utiliser :", ["Les traits de la bande d'arrêt d'urgence : je laisse au moins deux traits","Les panneaux kilométriques","Le véhicule derrière moi"],[0],"高速口诀：一个标线段=危险，两个标线段=安全（约90米）。","la bande d'arrêt d'urgence = 应急车道"],
+["C",2,"Tenir un téléphone en main en conduisant est :", ["Autorisé à faible vitesse","Interdit : 135 € d'amende et retrait de 3 points","Autorisé avec une oreillette"],[1],"手持电话扣3分罚135欧；耳机耳塞也禁止。只能用车载蓝牙/支架且不手持。","une oreillette = 耳机"],
+["C",2,"Porter des écouteurs ou un casque audio en conduisant est :", ["Autorisé pour la musique","Interdit, sanctionné comme le téléphone tenu en main","Autorisé sur autoroute seulement"],[1],"开车戴耳机/耳塞禁止，同样扣3分。","des écouteurs = 耳塞"],
+["C",2,"Lire ou écrire un message en conduisant :", ["Multiplie le risque d'accident par environ 20","N'augmente le risque que légèrement","Est autorisé aux feux rouges"],[0],"开车看手机事故风险约乘20倍，视线离开路面好几秒。","multiplier = 使乘倍"],
+["C",2,"Certains médicaments portent un pictogramme rouge (niveau 3). Cela signifie :", ["Conduite autorisée sans précaution","Conduite interdite / danger : ne pas conduire","Conduite autorisée de jour seulement"],[1],"药品红标3级 = 禁止驾驶；橙标2级需谨慎，黄标1级注意。","un pictogramme = 图标"],
+["C",3,"La conduite sous l'emprise de stupéfiants est :", ["Une simple contravention","Un délit, avec retrait de 6 points","Autorisée si le taux est faible"],[1],"毒驾是犯罪，扣6分。唾液检测阳性即可处罚，没有“少量允许”。","les stupéfiants = 毒品"],
+["C",2,"Le champ visuel se rétrécit quand la vitesse augmente. À 130 km/h, je perçois surtout :", ["Les côtés de la route","Le centre de la route, vision « tunnel »","Tout aussi bien qu'à 50 km/h"],[1],"速度越快视野越窄（隧道视觉），路边行人动物更难发现。","le champ visuel = 视野"],
+["C",3,"Pour conduire, l'acuité visuelle minimale exigée (avec correction si besoin) est de :", ["5/10 pour l'ensemble des deux yeux","10/10 sans lunettes","Aucune exigence"],[0],"双眼总视力至少5/10（可戴眼镜矫正），且单眼不能低于1/10。","l'acuité visuelle = 视力"],
+["C",2,"Je prends un médicament qui provoque de la somnolence. Je dois :", ["Conduire plus lentement","Éviter de conduire et demander conseil au médecin ou au pharmacien","Boire un café et conduire"],[1],"嗜睡药物不要开车，咨询医生/药剂师。","la somnolence = 嗜睡"],
+["C",2,"La nuit, la fatigue et la baisse de vigilance sont particulièrement marquées :", ["Entre 14 h et 16 h seulement","Entre 2 h et 5 h du matin","À midi"],[1],"凌晨2–5点最困，事故高发；下午也有低谷。","la vigilance = 警觉性"],
+["C",3,"Un conducteur qui refuse de se soumettre à un dépistage d'alcoolémie risque :", ["Rien, c'est un droit","Les mêmes sanctions que pour un délit d'alcoolémie","Une simple amende de 35 €"],[1],"拒绝酒精检测按犯罪处罚，和酒驾同等。","un dépistage = 检测"],
+["C",2,"Après un repas copieux avec de l'alcool, je dois rentrer. La solution sûre :", ["Attendre 30 minutes puis conduire lentement","Faire conduire une personne sobre, taxi ou transports en commun","Boire beaucoup d'eau avant de partir"],[1],"指定不喝酒的司机（SAM）或打车。喝水不降酒精。","sobre = 清醒/没喝酒的"],
+["C",3,"La distance de freinage dépend principalement de :", ["La couleur du véhicule","La vitesse, l'état de la route et des pneus","La marque des freins uniquement"],[1],"刹车距离取决于速度（平方关系）、路面和轮胎状态。","principalement = 主要"],
+["C",3,"Si je roule deux fois plus vite, ma distance de freinage est multipliée par :", ["2","4","8"],[1],"速度翻倍，刹车距离变4倍（平方关系）。","multipliée par = 乘以"],
+["C",2,"Un conducteur pressé qui colle le véhicule devant lui :", ["Gagne beaucoup de temps","Augmente fortement le risque de collision en chaîne","Est en sécurité car il voit mieux"],[1],"贴车行驶极易追尾连环撞，也省不了多少时间。","coller = 紧贴；une collision en chaîne = 连环追尾"],
+["C",2,"L'effet de l'alcool sur la conduite comprend :", ["Une meilleure confiance et de meilleurs réflexes","Une baisse de vigilance, une mauvaise évaluation des distances et une prise de risque accrue","Uniquement une somnolence"],[1],"酒精降低警觉、误判距离、更敢冒险——感觉“更自信”正是危险信号。","accrue = 增加的"],
+["C",3,"Un éthylotest est :", ["Obligatoire à bord pour tous les conducteurs de voiture","Recommandé mais non obligatoire dans une voiture particulière","Interdit"],[1],"私家车酒精测试仪推荐携带但不强制（曾强制后取消罚款）。","un éthylotest = 酒精测试仪"],
+["C",2,"Je conduis depuis longtemps, je bâille et je rate une sortie. Ces signes indiquent :", ["Que je dois accélérer pour finir le trajet","Un début d'endormissement : je dois m'arrêter dès que possible","Que la route est monotone, rien de grave"],[1],"打哈欠、错过出口、压线 = 快睡着的信号，立即找地方停。","bâiller = 打哈欠"],
+["C",3,"La vitesse doit être adaptée :", ["Uniquement aux panneaux","Aux conditions de circulation, à la visibilité et à l'état de la route, même sous la limite autorisée","À la vitesse des autres véhicules"],[1],"限速是上限不是目标；雨雾、拥堵时即使低于限速也要再降。","adaptée = 适应的"],
+["C",2,"En cas de somnolence au volant, le risque principal est :", ["De rouler trop lentement","L'endormissement et la sortie de route sans freinage","De consommer plus de carburant"],[1],"疲劳事故常是直接冲出路面、没有刹车痕迹，后果严重。","une sortie de route = 冲出道路"],
+["C",3,"Le permis de conduire comporte au maximum :", ["10 points","12 points","15 points"],[1],"驾照满分12分（新手6分起步）。","au maximum = 最多"],
+["C",2,"Je règle mon GPS / je cherche une adresse en roulant :", ["C'est autorisé si je regarde vite","C'est dangereux et peut être sanctionné ; je m'arrête pour le faire","C'est autorisé sur autoroute"],[1],"开车操作导航同样分心，应停车设置。手持操作屏幕会被处罚。","sanctionné = 被处罚的"],
+["C",2,"Manger ou boire en conduisant :", ["Est toujours interdit par la loi","Peut être sanctionné si cela empêche de conduire en sécurité","Est recommandé sur long trajet"],[1],"法律没明文禁吃喝，但影响安全驾驶时可被罚（扣分视情况）。","empêcher = 妨碍"],
+["C",3,"Un jeune conducteur en période probatoire doit apposer sur son véhicule :", ["Un disque « A » à l'arrière","Un disque « 90 »","Rien de particulier"],[0],"新手车后必须贴 A 标志（apprenti），不贴罚款。","apposer = 张贴"],
+["C",2,"La consommation de cannabis avant de conduire :", ["Améliore la concentration","Altère les réflexes et la perception, et constitue un délit","N'a aucun effet sur la conduite"],[1],"大麻同样毒驾犯罪，影响反应和感知，检测可查数天。","altérer = 损害"],
+["C",2,"Pour rester vigilant sur un long trajet, je peux :", ["Alterner les conducteurs si possible et faire des pauses régulières","Rouler la fenêtre ouverte en permanence","Écouter la musique très fort"],[0],"轮换驾驶+定期休息最有效。","alterner = 轮换"],
+/* ===== R : Route ===== */
+["R",2,"La nuit, hors agglomération, sur route non éclairée et sans véhicule en face, je peux utiliser :", ["Les feux de position seuls","Les feux de route (pleins phares)","Aucun feu si la lune éclaire"],[1],"郊外无照明、无对向车可用远光；有人/有车时切近光。","les feux de route = 远光灯"],
+["R",2,"Je croise un véhicule la nuit : je dois passer en feux de croisement :", ["Au dernier moment","Dès que je risque d'éblouir l'autre conducteur, sans attendre d'être ébloui moi-même","Uniquement s'il me fait un appel de phares"],[1],"提前切近光，不要等对方闪灯。","éblouir = 眩目"],
+["R",2,"Par temps de pluie le jour, je dois allumer :", ["Les feux de position","Les feux de croisement","Les feux de brouillard arrière"],[1],"雨天开近光灯（不是示宽灯）。后雾灯雨天禁止（太刺眼）。","les feux de croisement = 近光灯"],
+["R",2,"Les feux de brouillard arrière ne doivent être utilisés que :", ["Par temps de pluie","Par brouillard ou chute de neige","La nuit sur autoroute"],[1],"后雾灯只用于雾天/下雪，雨天开会晃瞎后车，违规。","une chute de neige = 下雪"],
+["R",2,"En cas de brouillard, je peux allumer :", ["Les feux de route pour mieux voir","Les feux de brouillard avant avec les feux de croisement","Aucun feu supplémentaire"],[1],"雾天用前雾灯+近光；远光会被雾反射更看不清。","supplémentaire = 额外的"],
+["R",2,"L'aquaplaning (perte d'adhérence sur route inondée) se produit surtout :", ["À basse vitesse en ville","À vitesse élevée avec des pneus usés et beaucoup d'eau","Uniquement en hiver"],[1],"积水+高速+轮胎磨损 = 水滑，方向失控。减速、别猛打方向。","l'adhérence = 附着力；inondée = 积水的"],
+["R",2,"En cas d'aquaplaning, je dois :", ["Freiner fort et tourner le volant","Lever le pied de l'accélérateur sans freiner brutalement et tenir le volant droit","Accélérer pour sortir de l'eau"],[1],"水滑时松油门、不猛刹、握稳方向，等轮胎恢复抓地。","brutalement = 猛烈地"],
+["R",2,"Sur route enneigée ou verglacée, je dois :", ["Rouler normalement avec des pneus été","Réduire fortement ma vitesse et augmenter les distances","Freiner par à-coups très fort"],[1],"冰雪路面大幅降速、拉大车距、动作柔和。","verglacée = 结冰的"],
+["R",3,"Les chaînes à neige se montent :", ["Sur les roues non motrices","Sur les roues motrices","Sur les quatre roues obligatoirement"],[1],"防滑链装在驱动轮上，且只能低速行驶（约50km/h以内）。","les roues motrices = 驱动轮"],
+["R",2,"Dans un tunnel, je dois :", ["Allumer les feux de croisement et respecter la distance de sécurité","M'arrêter pour prendre des photos","Faire demi-tour si je me suis trompé"],[0],"隧道开近光、保持车距、禁止掉头停车（除非紧急）。","un tunnel = 隧道"],
+["R",2,"En cas d'incendie dans un tunnel, je dois :", ["Rester dans ma voiture fenêtres fermées","Couper le moteur, laisser les clés, évacuer à pied vers les issues de secours","Faire demi-tour en voiture"],[1],"隧道火灾：熄火、留钥匙、步行从紧急出口撤离，不要开车掉头。","évacuer = 撤离；une issue de secours = 紧急出口"],
+["R",2,"Sur autoroute, en cas de panne, je dois en priorité :", ["Rester dans le véhicule sur la bande d'arrêt d'urgence","Me garer sur la bande d'arrêt d'urgence, mettre le gilet, sortir côté droit et me placer derrière la glissière","Marcher sur la chaussée pour chercher de l'aide"],[1],"高速故障：停应急车道、穿反光背心、从右侧下车、站到护栏外。","une glissière = 护栏"],
+["R",3,"Sur autoroute, la vitesse minimale sur la voie de gauche, lorsque la circulation est fluide, est de :", ["60 km/h","80 km/h","100 km/h"],[1],"高速左侧车道畅通时最低80，不能慢吞吞占左道。","fluide = 畅通的"],
+["R",2,"Sur autoroute, faire marche arrière ou demi-tour est :", ["Autorisé sur la bande d'arrêt d'urgence","Strictement interdit","Autorisé la nuit"],[1],"高速倒车/掉头/逆行严格禁止，极危险。","la marche arrière = 倒车"],
+["R",2,"La bande d'arrêt d'urgence sur autoroute sert :", ["À dépasser en cas de bouchon","Uniquement aux urgences (panne, malaise)","À téléphoner tranquillement"],[1],"应急车道只供紧急情况；借道超车、打电话停车都违规。","un bouchon = 堵车"],
+["R",2,"Aux abords d'un chantier, la signalisation temporaire est de couleur :", ["Bleue","Jaune","Verte"],[1],"施工临时标志是黄色，优先于普通标志。","un chantier = 施工现场；temporaire = 临时的"],
+["R",2,"Un panneau temporaire jaune contredit un marquage au sol blanc. Je respecte :", ["Le marquage blanc","La signalisation temporaire jaune","Celui que je préfère"],[1],"临时黄标志/黄线优先于白色标线。","contredire = 与…矛盾"],
+["R",2,"Sur une route de montagne étroite, en cas de croisement difficile, en principe :", ["Le véhicule qui descend a la priorité","Le véhicule qui monte a la priorité, celui qui descend manœuvre","Le plus gros véhicule passe"],[1],"山路会车：上坡车优先，下坡车让行/倒车（有会车区时看情况）。","étroite = 狭窄的；manœuvrer = 挪车"],
+["R",2,"Un passage à niveau sans barrière avec un feu rouge clignotant :", ["Je passe lentement","Je m'arrête obligatoirement","Je passe si je ne vois pas de train"],[1],"铁路道口红闪必须停。火车刹车距离极长，绝不能抢。","un passage à niveau = 铁路道口"],
+["R",3,"Il est interdit de s'arrêter ou stationner sur un passage à niveau :", ["Vrai, en toutes circonstances","Faux, si aucun train n'arrive","Vrai seulement la nuit"],[0],"铁路道口上禁止停靠停车，任何情况。","en toutes circonstances = 任何情况下"],
+["R",2,"En agglomération la nuit sur une rue bien éclairée, je peux rouler avec :", ["Les feux de position ou de croisement","Les feux de route","Aucun feu"],[0],"市区照明良好可用示宽灯或近光；实际建议开近光更醒目。","éclairée = 有照明的"],
+["R",2,"Le vent latéral fort est particulièrement dangereux :", ["En ville entre les immeubles","À la sortie d'un tunnel, sur un pont ou en dépassant un poids lourd","Dans un parking"],[1],"出隧道、上桥、超大货车时横风突袭，握紧方向。","latéral = 侧面的"],
+["R",2,"Une route mouillée après une longue période sèche est :", ["Plus adhérente que d'habitude","Particulièrement glissante (mélange d'eau, poussière et huile)","Sans danger"],[1],"久旱后初雨路面最滑（油尘混合），减速。","glissante = 滑的"],
+["R",3,"Sur autoroute, les bornes d'appel d'urgence sont situées environ tous les :", ["500 mètres","2 kilomètres","10 kilomètres"],[1],"高速紧急电话约每2公里一个，也可用手机打112。","une borne d'appel = 紧急电话亭"],
+["R",2,"Je m'engage sur une voie d'insertion d'autoroute. Je dois :", ["M'arrêter en bout de voie si ça roule vite","Accélérer pour m'insérer à la vitesse du trafic, en cédant le passage","Forcer le passage, j'ai la priorité"],[1],"加速车道要加速到车流速度汇入，同时让行主路车辆。","une voie d'insertion = 加速汇入车道"],
+["R",2,"Pour sortir de l'autoroute, je dois :", ["Freiner fort sur la voie de droite avant la sortie","Utiliser la voie de décélération pour ralentir","Couper à travers le zébra"],[1],"用减速车道降速，不要在主路上急刹，也不能压导流线。","la décélération = 减速"],
+["R",2,"Le zébra (zone hachurée) entre la voie de sortie et l'autoroute :", ["Peut être franchi pour sortir au dernier moment","Ne doit pas être franchi","Sert au stationnement"],[1],"导流线区域禁止压越，错过出口就去下一个。","hachurée = 斜纹的"],
+["R",2,"En cas de fort ralentissement sur autoroute, je dois :", ["Allumer mes feux de détresse pour avertir derrière","Klaxonner","Changer de voie sans regarder"],[0],"高速前方急堵，开双闪提醒后车。","les feux de détresse = 双闪/危险警示灯"],
+["R",3,"La signalisation horizontale (marquages au sol) a la même valeur que :", ["Un simple conseil","La signalisation verticale (panneaux)","Rien, elle est facultative"],[1],"地面标线和路标同样强制，必须遵守。","facultative = 可选的"],
+["R",2,"Sur une chaussée à double sens, je dois circuler :", ["Au milieu pour mieux voir","Le plus près possible du bord droit, sauf nécessité","À gauche si la route est libre"],[1],"靠右行驶是基本原则，超车/避障才偏离。","le bord droit = 右侧边缘"],
+["R",2,"En cas de pluie, les premières gouttes rendent la route glissante. Je dois :", ["Augmenter ma vitesse pour passer vite","Réduire ma vitesse et augmenter les distances","Freiner fort pour tester l'adhérence"],[1],"雨天降速拉距，这是反复考的点。","les premières gouttes = 最初的雨滴"],
+["R",3,"Un panneau de limitation de vitesse prend fin :", ["Au prochain carrefour, ou au panneau de fin de limitation","Après 500 mètres automatiquement","Quand la route devient droite"],[0],"限速到解除标志或下一个路口为止。","prendre fin = 结束"],
+/* ===== U : Autres usagers ===== */
+["U",2,"Pour dépasser un cycliste en agglomération, je laisse au minimum :", ["0,5 mètre","1 mètre","2 mètres"],[1],"市区超自行车至少留1米，郊外1.5米。","un cycliste = 骑行者"],
+["U",2,"Pour dépasser un cycliste hors agglomération, la distance latérale minimale est de :", ["1 mètre","1,5 mètre","0,8 mètre"],[1],"郊外超自行车/行人留1.5米。","latérale = 横向的"],
+["U",2,"Un piéton traverse hors passage piéton à moins de 50 mètres d'un passage. En principe :", ["Il a le droit de traverser n'importe où","Il doit utiliser le passage piéton, mais je dois rester prudent et le laisser passer s'il est engagé","Je peux passer sans ralentir"],[1],"行人50米内有斑马线应走斑马线；但他已在路上时驾驶员仍必须让。","engagé = 已进入（路面）"],
+["U",2,"Les enfants près d'une école peuvent surgir entre les voitures garées. Je dois :", ["Klaxonner en continu","Ralentir et être prêt à freiner","Rouler au milieu de la route"],[1],"学校附近减速防儿童突然冲出。","surgir = 突然出现"],
+["U",2,"Un bus s'arrête à un arrêt en agglomération et redémarre avec son clignotant. Je dois :", ["Le dépasser rapidement","Faciliter son départ en ralentissant ou en m'arrêtant si besoin","Klaxonner"],[1],"市区公交出站要让行，方便它汇入。","faciliter le départ = 让其先走"],
+["U",2,"Un tramway arrive à une intersection. En principe :", ["Il doit me céder le passage","Le tramway a la priorité, je le laisse passer","Priorité à droite"],[1],"有轨电车优先（刹车距离长、不能变道），不要停在轨道上。","un tramway = 有轨电车"],
+["U",2,"Les angles morts d'un poids lourd sont :", ["Inexistants avec de bons rétroviseurs","Très importants : je ne reste pas à côté ou juste devant/derrière lui","Uniquement à l'arrière"],[1],"大货车盲区很大，不要长时间并行或贴其前后。","un poids lourd = 重型货车"],
+["U",2,"Un poids lourd signale qu'il tourne à droite à un carrefour. Je suis à vélo ou en voiture à sa droite :", ["Je passe, j'ai la priorité","Je reste en retrait : il peut me masquer et sa remorque va couper le virage","Je klaxonne"],[1],"大货车右转内轮差会碾压右侧，绝不能钻右侧。","en retrait = 退后；masquer = 遮挡"],
+["U",2,"Un deux-roues motorisé remonte entre les files de voitures à l'arrêt ou au ralenti :", ["C'est toujours interdit","C'est toléré/autorisé sous conditions dans certains départements, je vérifie mes rétroviseurs avant de changer de file","Je peux lui fermer le passage"],[1],"摩托车道间穿行在多地试验/合法化，变道前必看镜子，不要故意阻挡。","remonter entre les files = 在车流间穿行"],
+["U",2,"Avant d'ouvrir ma portière côté circulation, je dois :", ["Ouvrir vite","Vérifier dans le rétroviseur et l'angle mort qu'aucun cycliste ou véhicule n'arrive","Klaxonner"],[1],"开门杀：先看镜子和盲区，防自行车摩托。","une portière = 车门"],
+["U",2,"Un véhicule d'intérêt général à progression lente (gyrophare orange) comme un camion de chantier :", ["A la priorité absolue comme la police","Je facilite son passage mais il n'a pas la priorité absolue","Je dois m'arrêter obligatoirement"],[1],"橙灯工程车要礼让方便，但没有蓝灯优先车的绝对优先权。","la progression lente = 缓慢行进"],
+["U",2,"Une personne malvoyante avec une canne blanche s'engage sur la chaussée :", ["Je passe lentement","Je m'arrête et je la laisse traverser en toute sécurité","Je klaxonne doucement"],[1],"白手杖视障者必须停车让行。","malvoyante = 视障的；une canne blanche = 白手杖"],
+["U",2,"Un groupe de cyclistes roule en file. Pour les dépasser :", ["Je les dépasse en restant dans ma voie","Je dépasse comme un véhicule, avec la distance latérale requise, si la visibilité le permet","Je klaxonne pour qu'ils se rangent"],[1],"超一队自行车当超一辆车，要留足横向距离、视线好才超。","en file = 成一列"],
+["U",3,"Les cyclistes peuvent rouler à deux de front :", ["Jamais","Oui, mais ils doivent se mettre en file quand un véhicule veut dépasser ou la nuit","Uniquement sur piste cyclable"],[1],"自行车可两人并排，但有车要超/夜间必须成列。","à deux de front = 两人并排"],
+["U",2,"Un piéton marche sur le bord d'une route de campagne sans trottoir, de nuit sans éclairage. Je dois :", ["Rouler normalement, il doit se pousser","Ralentir et m'écarter au maximum pour le dépasser","Klaxonner longuement"],[1],"夜间乡间行人难看见，减速并尽量绕开。","s'écarter = 避开"],
+["U",2,"Les trottinettes électriques (EDPM) en agglomération sont en principe limitées à :", ["15 km/h","25 km/h","45 km/h"],[1],"电动滑板车限速25，且不能在人行道上骑（除非标志允许）。","une trottinette électrique = 电动滑板车"],
+["U",2,"Un cavalier (personne à cheval) est sur la route. Je le dépasse :", ["Rapidement en klaxonnant","Lentement, en laissant de l'espace, sans klaxonner","En serrant à droite"],[1],"马受惊危险：慢速、大距离、不按喇叭。","un cavalier = 骑马者"],
+["U",2,"Un conducteur âgé roule lentement devant moi. Je dois :", ["Le coller pour le presser","Garder mes distances et dépasser uniquement en sécurité","Klaxonner"],[1],"对慢车保持耐心和车距，安全才超。","presser = 催促"],
+["U",2,"Les motards sont particulièrement vulnérables car :", ["Ils roulent toujours trop vite","Ils sont peu visibles et sans carrosserie protectrice","Leurs freins sont faibles"],[1],"摩托体积小难看见、无车身保护，变道/转弯多看一眼。","vulnérable = 脆弱的；une carrosserie = 车身"],
+["U",2,"À un arrêt de bus, des piétons peuvent traverser devant le bus. Je dépasse le bus à l'arrêt :", ["Normalement","Avec une grande prudence, prêt à m'arrêter","En klaxonnant"],[1],"公交车前常有人横穿，超停靠公交要极谨慎。","un arrêt de bus = 公交站"],
+["U",3,"Un cyclomoteur (50 cm³) est limité à :", ["45 km/h","60 km/h","80 km/h"],[0],"轻便摩托（小排量）限速45，不能上高速。","un cyclomoteur = 轻便摩托"],
+["U",2,"Je tourne à droite et un cycliste va tout droit sur la bande cyclable à ma droite :", ["Je passe avant lui","Je le laisse passer avant de tourner","Il doit s'arrêter"],[1],"右转让直行自行车先走，这是高频考点。","une bande cyclable = 自行车道（路面划线）"],
+["U",2,"Un véhicule agricole lent avec un gyrophare orange roule devant moi sur une route étroite :", ["Je le dépasse sans visibilité","Je patiente et je dépasse uniquement avec une visibilité suffisante","Je le colle"],[1],"农用车慢但不能盲超，等视线好。","agricole = 农业的"],
+["U",2,"Les piétons qui traversent en dehors d'un passage, en agglomération :", ["N'ont jamais la priorité","Doivent être laissés passer s'ils sont engagés et que je peux m'arrêter","Doivent courir"],[1],"行人已在路上就要让，不能因为没斑马线就撞过去。","en dehors de = 在…之外"],
+["U",3,"Le port du casque pour un conducteur de deux-roues motorisé est :", ["Recommandé","Obligatoire et homologué, jugulaire attachée","Obligatoire seulement hors agglomération"],[1],"摩托头盔强制且要系好下巴带，乘客也一样。","homologué = 认证的；la jugulaire = 下巴带"],
+["U",3,"Pour un cycliste, le casque est obligatoire :", ["Pour tous","Pour les enfants de moins de 12 ans","Jamais"],[1],"自行车头盔12岁以下强制，成人推荐。","obligatoire = 强制的"],
+["U",2,"Un poids lourd dans un giratoire peut avoir besoin de :", ["Rouler sur l'îlot central","Utiliser les deux voies : je ne me place pas à côté de lui","S'arrêter"],[1],"大货车过环岛占两道，不要与它并行。","un îlot central = 中央岛"],
+["U",2,"La nuit, un cycliste sans éclairage est :", ["Bien visible grâce aux rétroréflecteurs","Très difficile à voir : je ralentis et je m'écarte","Interdit de circuler, je peux l'ignorer"],[1],"夜间无灯自行车极难发现，减速避让。","un éclairage = 灯光设备"],
+["U",2,"Un convoi exceptionnel (transport très large) arrive en face sur route étroite :", ["Je passe en serrant à droite","Je ralentis, voire je m'arrête à un endroit large pour le laisser passer","Je klaxonne"],[1],"超宽运输车队：减速甚至停在宽处让它过。","un convoi exceptionnel = 超限运输车队"],
+["U",2,"Les usagers les plus vulnérables sont :", ["Les conducteurs de SUV","Les piétons, cyclistes et deux-roues","Les conducteurs de poids lourds"],[1],"行人、自行车、两轮车是最脆弱使用者。","les usagers = 道路使用者"],
+["U",2,"Je suis derrière un véhicule qui s'arrête pour laisser traverser un piéton sur un passage. Je peux le dépasser ?",["Oui, par la gauche","Non, je m'arrête aussi : le piéton peut être masqué","Oui, lentement"],[1],"前车在斑马线停车让行人，后车不能超，行人可能被挡住。","masqué = 被遮挡的"],
+["U",3,"Un enfant de moins de 8 ans à vélo sur le trottoir :", ["Est interdit","Est autorisé à allure modérée","Doit rouler sur la route"],[1],"8岁以下儿童可骑车上人行道，速度要慢。","à allure modérée = 以适中速度"],
+/* ===== D : Notions diverses ===== */
+["D",3,"Les documents à présenter lors d'un contrôle sont :", ["Le permis de conduire, le certificat d'immatriculation (carte grise) et l'attestation d'assurance","Uniquement le permis","La facture d'achat du véhicule"],[0],"查车三件套：驾照、行驶证（carte grise）、保险证明。","le certificat d'immatriculation = 行驶证"],
+["D",3,"L'assurance automobile obligatoire couvre au minimum :", ["Tous les dégâts de ma voiture","La responsabilité civile : les dommages causés aux autres","Le vol et l'incendie"],[1],"强制保险最低是第三方责任险，赔别人。无保险驾驶是犯罪。","la responsabilité civile = 第三方责任"],
+["D",3,"Conduire sans assurance est :", ["Une petite contravention","Un délit","Autorisé si on roule peu"],[1],"无保险驾驶是犯罪，可罚款、扣车、吊销。","sans assurance = 无保险"],
+["D",3,"Le contrôle technique d'une voiture particulière doit être fait :", ["Tous les ans","La première fois avant ses 4 ans, puis tous les 2 ans","Uniquement à la vente"],[1],"新车4年首检，之后每2年一次。","le contrôle technique = 年检"],
+["D",3,"Après un contrôle technique défavorable avec contre-visite, je dispose de :", ["2 mois pour réparer et représenter le véhicule","1 an","Aucun délai"],[0],"复检期限2个月内修好再验。","une contre-visite = 复检"],
+["D",3,"Brûler un feu rouge coûte :", ["1 point","4 points et 135 € d'amende","6 points"],[1],"闯红灯扣4分罚135欧。","brûler un feu rouge = 闯红灯"],
+["D",3,"Ne pas marquer l'arrêt à un panneau STOP coûte :", ["2 points","4 points","1 point"],[1],"不停车过STOP扣4分。","marquer l'arrêt = 停车"],
+["D",3,"Un excès de vitesse de 30 km/h au-dessus de la limite coûte :", ["1 point","3 points","6 points"],[1],"超速扣分：<20扣1，20–30扣2，30–40扣3，40–50扣4，≥50扣6。","un excès de vitesse = 超速"],
+["D",3,"Un excès de vitesse de moins de 20 km/h en agglomération coûte :", ["68 € et 1 point","135 € et 1 point","35 € sans point"],[1],"市区超速<20罚135扣1；郊外<20罚68扣1。","en agglomération = 在市区"],
+["D",3,"Le stationnement très gênant (sur un trottoir, un passage piéton) est sanctionné par :", ["35 €","135 € d'amende","Aucune sanction si je reste dans la voiture"],[1],"严重妨碍停车（人行道、斑马线）罚135欧，还可能拖车。","très gênant = 严重妨碍的"],
+["D",3,"Le stationnement gênant simple coûte :", ["35 €","135 €","68 €"],[0],"一般妨碍停车35欧；严重妨碍135欧；危险停车135欧+扣3分。","simple = 一般的"],
+["D",3,"Circuler en sens interdit coûte :", ["1 point","4 points","3 points"],[1],"逆行扣4分罚135欧。","circuler = 行驶"],
+["D",3,"Franchir une ligne continue coûte :", ["1 point","3 points","4 points"],[1],"跨实线扣3分；压实线扣1分。","franchir = 跨越"],
+["D",3,"Ne pas respecter la distance de sécurité coûte :", ["1 point","3 points","Aucun point"],[1],"车距不足扣3分罚135欧。","respecter = 遵守"],
+["D",3,"Un stage de récupération de points permet de récupérer au maximum :", ["2 points","4 points, une fois par an","Tous les points"],[1],"培训班一次最多回4分，一年一次，且驾照不能已失效。","récupérer = 恢复"],
+["D",3,"En période probatoire classique (3 ans), je récupère :", ["2 points par an sans infraction, jusqu'à 12","4 points par an","Aucun point avant la fin"],[0],"普通新手期3年：每年无违规+2分（6→8→10→12）。驾校陪练AAC是2年每年+3。","sans infraction = 无违规"],
+["D",3,"Si mon permis tombe à 0 point :", ["Je peux continuer à conduire prudemment","Il est invalidé : je dois le rendre et repasser les épreuves après un délai","Je paie une amende et je continue"],[1],"0分驾照失效，必须上交，等待期后重考。","invalidé = 失效的"],
+["D",3,"Avec le permis B, je peux conduire un véhicule dont le PTAC ne dépasse pas :", ["2,5 tonnes","3,5 tonnes","7,5 tonnes"],[1],"B照可开总质量≤3.5吨、座位≤9（含司机）的车。","le PTAC = 车辆总质量"],
+["D",3,"Avec le permis B, je peux tracter une remorque dont le PTAC est au maximum de :", ["750 kg sans formation supplémentaire, si l'ensemble ne dépasse pas 3,5 t","2 tonnes","Aucune remorque"],[0],"B照拖车≤750kg且车+拖≤3.5吨；更重需B96或BE。","une remorque = 拖车；tracter = 牵引"],
+["D",3,"Le chargement ne doit pas dépasser l'avant du véhicule :", ["Vrai","Faux, 1 mètre est autorisé","Vrai seulement la nuit"],[0],"货物不能超出车头前方；后方超出要标记。","le chargement = 装载的货物"],
+["D",3,"Si le chargement dépasse l'arrière de plus d'1 mètre, je dois :", ["Rien faire","Le signaler par un dispositif réfléchissant / drapeau rouge le jour et un feu la nuit","Klaxonner"],[1],"后超1米要挂反光标记/红旗，夜间加灯。","signaler = 标记提示"],
+["D",3,"Jeter un déchet par la fenêtre de la voiture est :", ["Autorisé pour les petits déchets","Interdit et sanctionné par une amende","Autorisé sur autoroute"],[1],"车窗抛物罚款，烟头还可能引发火灾。","un déchet = 垃圾"],
+["D",3,"En cas d'accident matériel sans blessé, je dois :", ["Partir si les dégâts sont légers","Remplir un constat amiable avec l'autre conducteur et le transmettre à mon assureur sous 5 jours","Appeler systématiquement la police"],[1],"无伤亡事故填友好事故报告（constat amiable），5天内交保险。","un constat amiable = 友好事故报告"],
+["D",3,"Le délit de fuite après un accident est :", ["Une contravention mineure","Un délit grave, avec retrait de 6 points et suspension possible","Autorisé si on a peur"],[1],"肇事逃逸是严重犯罪，扣6分。","un délit de fuite = 肇事逃逸"],
+["D",3,"Le gilet de haute visibilité et le triangle de présignalisation sont :", ["Facultatifs","Obligatoires à bord du véhicule","Obligatoires seulement sur autoroute"],[1],"反光背心+三角牌车内必备，背心要放在随手可取处。","un gilet de haute visibilité = 反光背心"],
+["D",3,"La vignette verte d'assurance sur le pare-brise :", ["Est toujours obligatoire","N'est plus obligatoire depuis 2024, le contrôle se fait par fichier","Est remplacée par la vignette Crit'Air"],[1],"2024年起绿色保险贴取消，警察查系统；车上留保险备忘卡。","le pare-brise = 前挡风玻璃"],
+["D",3,"Je vends ma voiture. Je dois remettre à l'acheteur :", ["Uniquement les clés","La carte grise barrée, le certificat de cession et un contrôle technique de moins de 6 mois si le véhicule a plus de 4 ans","Rien, c'est à lui de se débrouiller"],[1],"卖车要给划销的行驶证、转让证明、6个月内年检报告。","une cession = 转让"],
+["D",3,"Le certificat d'immatriculation doit être mis à jour après un déménagement :", ["Dans le mois qui suit","Dans l'année","Jamais"],[0],"搬家后1个月内更新行驶证地址（网上免费）。","un déménagement = 搬家"],
+["D",3,"Conduire avec un permis non valide pour la catégorie du véhicule est :", ["Autorisé en cas d'urgence","Un délit assimilé à la conduite sans permis","Une contravention de 35 €"],[1],"准驾不符按无证驾驶犯罪处理。","assimilé à = 等同于"],
+["D",3,"L'amende forfaitaire minorée peut être obtenue en payant :", ["Dans les 15 jours (30 jours en ligne) suivant l'avis","Dans les 6 mois","Jamais"],[0],"罚单早交有折扣：15天内（网上30天）交减额罚款。","minorée = 减额的"],
+["D",3,"Contester une amende radar : je dois en principe :", ["Ne rien payer et attendre","Consigner le montant de l'amende pour que la contestation soit recevable (sauf cas particuliers)","Écrire au maire"],[1],"申诉测速罚单一般要先缴纳保证金（consignation），成功后退还。","contester = 申诉；consigner = 缴存保证金"],
+["D",3,"Le propriétaire du véhicule reçoit une amende pour une infraction commise par un autre conducteur. Il doit :", ["Payer sans rien dire","Désigner le conducteur réel ou contester selon la procédure","Ignorer l'avis"],[1],"车主可指认实际驾驶人（désignation），否则自己担责。","désigner = 指认"],
+/* ===== A : Premiers secours ===== */
+["A",4,"Face à un accident, l'ordre des actions est :", ["Alerter, Protéger, Secourir","Protéger, Alerter, Secourir (P.A.S.)","Secourir, Protéger, Alerter"],[1],"急救顺序PAS：先保护现场→报警→救人。","protéger = 保护；alerter = 报警；secourir = 救助"],
+["A",4,"Le numéro d'urgence européen est le :", ["15","112","18"],[1],"112欧洲通用紧急电话；15急救SAMU，18消防，17警察。","une urgence = 紧急情况"],
+["A",4,"Le SAMU (urgences médicales) se joint au :", ["15","17","18"],[0],"15=医疗急救SAMU；17=警察；18=消防。","médicales = 医疗的"],
+["A",4,"Pour protéger un accident sur route, je dois :", ["Placer le triangle à environ 30 mètres et allumer les feux de détresse, gilet sur le dos","Rester dans ma voiture","Déplacer les blessés sur le trottoir"],[0],"穿背心、开双闪、三角牌放车后约30米（高速更远/看情况）。","environ = 大约"],
+["A",4,"Une victime est inconsciente mais respire. Je la mets :", ["Assise","En position latérale de sécurité (PLS)","Sur le dos, jambes surélevées"],[1],"昏迷但有呼吸 → 侧卧位PLS防窒息，持续观察呼吸。","inconsciente = 昏迷的；respire = 呼吸"],
+["A",4,"Une victime ne respire plus. Je dois :", ["Attendre les secours sans rien faire","Commencer le massage cardiaque et faire chercher un défibrillateur (DAE)","Lui donner à boire"],[1],"无呼吸立即心肺复苏+找AED除颤仪，按语音提示操作。","le massage cardiaque = 心脏按压"],
+["A",4,"Le rythme des compressions thoraciques chez l'adulte est de :", ["60 par minute","100 à 120 par minute","180 par minute"],[1],"胸外按压100–120次/分钟，用力压、让胸廓回弹。","les compressions thoraciques = 胸外按压"],
+["A",4,"Face à une hémorragie externe importante, je dois :", ["Faire un garrot immédiatement","Comprimer fortement la plaie avec un linge propre et alerter","Attendre que ça s'arrête"],[1],"大出血先用干净布用力压迫止血并报警；止血带是最后手段。","une hémorragie = 大出血；comprimer = 压迫"],
+["A",4,"Un motard accidenté porte un casque. Je dois :", ["Retirer le casque immédiatement","Ne pas retirer le casque, sauf si nécessaire pour la respiration et en étant formé","Le relever"],[1],"摩托伤员不要摘头盔（颈椎风险），除非影响呼吸且受过训练。","un casque = 头盔"],
+["A",4,"Je ne dois jamais donner à boire à un blessé car :", ["Il n'a pas soif","Il risque une fausse route et peut devoir être opéré","L'eau est rare"],[1],"伤员禁食水：防误吸、可能要手术麻醉。","une fausse route = 误吸入气管"],
+["A",4,"Pour une brûlure thermique, le premier geste est :", ["Mettre du beurre ou du dentifrice","Refroidir à l'eau tempérée (15 °C environ) pendant au moins 10 minutes","Percer les cloques"],[1],"烫伤用约15°C水冲至少10分钟，不要涂牙膏黄油，不要挑水泡。","une brûlure = 烧伤/烫伤"],
+["A",4,"Lors de l'alerte aux secours, je dois indiquer :", ["Uniquement mon nom","Le lieu précis, la nature de l'accident, le nombre et l'état des victimes, et ne pas raccrocher le premier","Le modèle de ma voiture"],[1],"报警说清地点、事故性质、伤员人数状态，等对方先挂。","raccrocher = 挂电话"],
+["A",4,"Un blessé se plaint du cou après un choc. Je dois :", ["Le faire marcher pour vérifier","Éviter de le déplacer et maintenir sa tête dans l'axe, sauf danger immédiat","Lui masser le cou"],[1],"疑似颈椎伤不要移动，固定头部成一直线，除非现场危险。","se plaindre de = 诉说…疼"],
+["A",4,"Le défibrillateur automatisé externe (DAE) peut être utilisé par :", ["Uniquement les médecins","Tout le monde : l'appareil guide par instructions vocales","Uniquement les pompiers"],[1],"AED任何人可用，机器语音指导，不会误电击。","guider = 指导"],
+["A",4,"Une victime consciente saigne et est pâle, elle a froid. Je dois :", ["La couvrir et la rassurer en attendant les secours","La faire marcher","Lui donner de l'alcool"],[0],"休克征兆：保暖、安抚、平躺（无呼吸困难时），等救援。","pâle = 苍白的；rassurer = 安抚"],
+["A",4,"Le numéro 114 sert à :", ["Signaler un véhicule volé","Contacter les secours par SMS pour les personnes sourdes ou malentendantes","Appeler un taxi"],[1],"114是听障人士短信报警号码。","sourdes = 聋的；malentendantes = 听力不好的"],
+["A",4,"Après un accident, si un véhicule prend feu avec des occupants coincés :", ["Je m'éloigne sans rien faire","J'essaie de les extraire si c'est possible sans me mettre en danger et j'alerte","Je jette de l'eau sur l'essence"],[1],"在不危及自己前提下救人并报警；燃油火不能用水浇。","coincés = 被困的"],
+["A",4,"Pour vérifier si une victime respire, je dois :", ["Regarder, écouter et sentir pendant 10 secondes maximum","Attendre 1 minute","Lui secouer les épaules fortement"],[0],"看听感10秒判断呼吸；先呼喊轻拍确认意识。","vérifier = 检查"],
+["A",4,"En cas d'accident sur autoroute, les passagers doivent :", ["Rester dans la voiture","Sortir par la droite et se placer derrière la glissière de sécurité","Traverser l'autoroute"],[1],"高速事故全员从右侧下车到护栏外，绝不横穿高速。","les passagers = 乘客"],
+["A",4,"Un enfant s'étouffe et ne peut plus tousser ni parler. Je dois :", ["Lui donner à boire","Donner des claques dans le dos, puis des compressions abdominales si besoin, et alerter","Attendre"],[1],"窒息不能咳不能说：拍背+腹部冲击（海姆立克），并报警。","s'étouffer = 窒息；tousser = 咳嗽"],
+["A",4,"Le triangle de présignalisation se place en principe à :", ["5 mètres du véhicule","Environ 30 mètres en amont de l'obstacle","Sur le toit"],[1],"三角牌放在障碍前方约30米处提醒来车。","en amont = 在上游/前方"],
+["A",4,"Je suis témoin d'un accident avec blessés. Ne pas porter secours peut être :", ["Sans conséquence","Un délit de non-assistance à personne en danger","Autorisé si je suis pressé"],[1],"见死不救是犯罪；至少要报警并力所能及帮助。","un témoin = 目击者"],
+["A",4,"Une victime a un objet planté dans la plaie (morceau de verre). Je dois :", ["Le retirer immédiatement","Le laisser en place et comprimer autour, sans appuyer dessus","Appuyer fort dessus"],[1],"异物不要拔，固定并在周围压迫，等救援。","planté = 扎入的"],
+["A",4,"Après un choc, même léger, une victime qui vomit et a mal à la tête peut souffrir :", ["D'une simple fatigue","D'un traumatisme crânien : surveillance et avis médical nécessaires","De la faim"],[1],"头部外伤后呕吐头痛警惕颅脑损伤，要就医观察。","un traumatisme crânien = 颅脑外伤"],
+/* ===== P : Prendre et quitter son véhicule ===== */
+["P",4,"Avant de démarrer, la bonne installation au poste de conduite comprend :", ["Siège reculé au maximum, bras tendus","Dos calé, bras légèrement fléchis, jambes pouvant enfoncer les pédales à fond","Siège très bas pour être détendu"],[1],"正确坐姿：背贴椅背、手臂微弯、脚能把踏板踩到底。","fléchis = 弯曲的；enfoncer = 踩下"],
+["P",4,"L'appuie-tête doit être réglé :", ["Le plus bas possible","À hauteur de la tête, son sommet au niveau du haut du crâne","Retiré pour mieux voir"],[1],"头枕调到头顶高度，防追尾颈部鞭打伤。","un appuie-tête = 头枕"],
+["P",4,"Avant de partir, je règle les rétroviseurs :", ["En roulant, pour gagner du temps","À l'arrêt, après avoir réglé mon siège","Uniquement le rétroviseur intérieur"],[1],"先调座椅，再停车状态调三个后视镜。","un rétroviseur = 后视镜"],
+["P",4,"Pour sortir d'un stationnement en marche arrière, je dois :", ["Reculer vite avant que quelqu'un arrive","Vérifier tout autour, reculer lentement, prêt à m'arrêter","Klaxonner en continu"],[1],"倒车出位缓慢、全方位观察，随时能停。行人优先。","tout autour = 四周"],
+["P",4,"En stationnement en pente, en plus du frein de stationnement, je peux :", ["Laisser les roues droites","Tourner les roues vers le trottoir (en descente) ou vers la chaussée (en montée avec trottoir) et enclencher une vitesse","Laisser le moteur tourner"],[1],"坡道停车打方向靠路缘+挂挡+手刹，防溜车。","en pente = 在坡道上"],
+["P",4,"Les enfants doivent descendre du véhicule :", ["Côté circulation, c'est plus rapide","Côté trottoir","Par le coffre"],[1],"儿童从人行道一侧下车。","le trottoir = 人行道"],
+["P",4,"Ouvrir sa portière avec la main opposée (main droite pour la portière gauche) permet :", ["De sortir plus vite","De se retourner naturellement et de vérifier l'angle mort","De ne pas abîmer la portière"],[1],"“荷兰式开门”：用远手开门自然回头看盲区，防撞自行车。","opposée = 对侧的"],
+["P",4,"Il est interdit de stationner :", ["Sur un trottoir, un passage piéton, une piste cyclable ou devant une sortie de garage","Le long d'un trottoir sur la chaussée","Dans un parking payant"],[0],"人行道、斑马线、自行车道、车库出口前禁止停车。","une sortie de garage = 车库出口"],
+["P",4,"Stationner à moins de 5 mètres d'une intersection est :", ["Autorisé si on reste dans la voiture","Interdit (gênant), car cela masque la visibilité","Autorisé la nuit"],[1],"路口5米内禁停，挡视线。","masquer = 遮挡"],
+["P",4,"Un arrêt (arrêt minute) se distingue du stationnement car :", ["Le conducteur reste au volant ou à proximité pour charger/décharger rapidement","Il dure plus d'une heure","Il est toujours payant"],[0],"arrêt是司机在场短暂停靠上下客/装卸；stationnement是停放离开。","à proximité = 在附近"],
+["P",4,"Sur un emplacement réservé aux personnes handicapées sans la carte mobilité inclusion, je risque :", ["Rien si c'est pour 2 minutes","135 € d'amende","35 €"],[1],"占用残疾人车位罚135欧，哪怕两分钟。","un emplacement réservé = 专用车位"],
+["P",4,"En zone bleue, je dois :", ["Mettre un disque de stationnement indiquant l'heure d'arrivée","Payer à l'horodateur","Allumer les feux de détresse"],[0],"蓝区免费限时停车，要放停车盘显示到达时间。","un disque de stationnement = 停车计时盘"],
+["P",4,"Avant de quitter mon véhicule, je dois :", ["Laisser les clés sur le contact pour les passagers","Couper le moteur, serrer le frein de stationnement, fermer les fenêtres et verrouiller","Laisser un enfant seul quelques minutes"],[1],"离车熄火、手刹、关窗锁车；绝不把儿童单独留车内。","verrouiller = 锁上"],
+["P",4,"Laisser un enfant seul dans une voiture au soleil est :", ["Autorisé 10 minutes","Très dangereux : la température monte très vite, risque mortel","Autorisé fenêtres entrouvertes"],[1],"暴晒车内温度几分钟飙升，儿童可致命，绝对禁止。","entrouvertes = 半开的"],
+["P",4,"Pour charger des objets lourds dans le coffre, je les place :", ["En hauteur sur les bagages","Au fond du coffre, le plus bas et le plus en avant possible, bien arrimés","Sur la plage arrière"],[1],"重物放后备箱底部靠前并固定，防急刹飞出。","arrimés = 固定好的；la plage arrière = 后挡板"],
+["P",4,"Un chargement sur le toit (coffre de toit) :", ["Améliore la tenue de route","Augmente la consommation et la sensibilité au vent latéral","Est interdit"],[1],"车顶行李增加油耗和横风影响，限速感要降低、注意限高。","la tenue de route = 行驶稳定性"],
+["P",4,"Avant un long trajet, je vérifie notamment :", ["Uniquement le niveau de carburant","Pression des pneus, niveaux, éclairage et état des essuie-glaces","La couleur de la voiture"],[1],"长途前查胎压、油液、灯光、雨刮。","les niveaux = 液位；les essuie-glaces = 雨刮"],
+["P",4,"En reprenant la route après un stationnement le long du trottoir, je dois :", ["Démarrer sans regarder, j'ai la priorité","Céder le passage aux véhicules en circulation et vérifier l'angle mort","Klaxonner et partir"],[1],"起步汇入要让行并看盲区，打转向灯。","reprendre la route = 重新上路"],
+["P",4,"Le stationnement en double file est :", ["Autorisé pour les livraisons toujours","Interdit sauf exceptions signalées, car il gêne la circulation","Autorisé la nuit"],[1],"双排停车禁止（除非标志允许），妨碍交通。","en double file = 双排（并排）停车"],
+["P",4,"Pour stationner en créneau, je dois :", ["Monter sur le trottoir","Manœuvrer sans gêner et finir parallèle au trottoir, roues près du bord","Laisser la voiture en travers"],[1],"侧方停车最后与路缘平行、贴近，不挡交通。","un créneau = 侧方位；parallèle = 平行的"],
+["P",4,"En quittant un parking en marche avant, je dois faire attention :", ["Uniquement aux voitures","Aux piétons, notamment les enfants, peu visibles entre les véhicules","À rien, c'est un parking"],[1],"停车场行人儿童多，低速观察。","notamment = 尤其是"],
+["P",4,"Les objets laissés visibles dans l'habitacle :", ["Sont sans risque","Attirent les vols : je les mets dans le coffre ou je les emporte","Doivent rester sur le siège"],[1],"车内可见物品招贼，放后备箱或带走。","l'habitacle = 座舱；un vol = 盗窃"],
+["P",4,"Après avoir garé ma voiture, j'ouvre la portière côté rue :", ["Sans regarder","Après avoir vérifié le rétroviseur et l'angle mort","En klaxonnant"],[1],"靠街道侧开门先看镜子盲区。","garé = 停好的"],
+["P",4,"Un véhicule stationné de nuit hors agglomération sur la chaussée doit :", ["Être signalé par ses feux de position si l'éclairage est insuffisant","Rester tous feux éteints","Allumer les feux de route"],[0],"郊外夜间路边停车照明不足要开示宽灯示警。","insuffisant = 不足的"],
+["P",4,"Je dois vérifier l'état de mes pneus :", ["Uniquement avant les vacances","Régulièrement : pression, usure et absence de déchirure","Jamais, le contrôle technique suffit"],[1],"定期查胎压、磨损、破损。","une déchirure = 破口"],
+["P",4,"Pour prendre le volant après une longue période sans conduire, il est conseillé de :", ["Faire un long trajet d'autoroute","Reprendre progressivement, éventuellement avec quelques leçons de remise à niveau","Rouler de nuit"],[1],"久未开车先短途适应，必要时上复习课。","progressivement = 逐步地"],
+["P",4,"En stationnement, les roues doivent être :", ["Sur le trottoir si la rue est étroite","Entièrement sur la chaussée ou l'emplacement prévu, sans empiéter sur le trottoir sauf marquage","Peu importe"],[1],"停车不能压人行道，除非标线允许半上人行道。","empiéter sur = 侵占"],
+["P",4,"Avant de démarrer le moteur, je vérifie que :", ["Le levier de vitesse est au point mort (ou P) et le frein de stationnement serré","La radio fonctionne","Les fenêtres sont ouvertes"],[0],"启动前确认空挡/P挡+手刹。","le point mort = 空挡"],
+["P",4,"Un passager veut descendre côté circulation en pleine rue. Je dois :", ["M'arrêter n'importe où","Choisir un endroit sûr et lui rappeler de vérifier avant d'ouvrir","Le laisser descendre en roulant lentement"],[1],"选安全处停车，提醒乘客看盲区再开门。","en pleine rue = 在马路中间"],
+["P",4,"Le frein de stationnement (frein à main) sert à :", ["Freiner en urgence à grande vitesse","Immobiliser le véhicule à l'arrêt","Remplacer les freins de service"],[1],"手刹是停车制动，不是行车刹车替代品。","immobiliser = 使静止"],
+["P",4,"En cas de stationnement prolongé, il est conseillé de :", ["Laisser les essuie-glaces relevés en permanence","Choisir un endroit éclairé et ne rien laisser de visible","Laisser une fenêtre ouverte"],[1],"久停选明亮处、车内不留可见物品。","prolongé = 长时间的"],
+["P",4,"Pour descendre d'un véhicule garé en pente côté trottoir, je dois :", ["Sauter rapidement","Vérifier que le véhicule est bien immobilisé et descendre prudemment","Laisser la portière grande ouverte"],[1],"坡道确认车停稳再下车，关好门。","prudemment = 谨慎地"],
+/* ===== M : Mécanique et équipements ===== */
+["M",4,"Un voyant rouge allumé au tableau de bord signifie en général :", ["Un simple rappel d'entretien","Un danger : je m'arrête dès que possible en sécurité","Que les feux sont allumés"],[1],"红色警告灯=危险，尽快安全停车检查（如机油、温度、刹车）。","un voyant = 指示灯；le tableau de bord = 仪表盘"],
+["M",4,"Le voyant de pression d'huile s'allume en roulant. Je dois :", ["Continuer jusqu'au garage","M'arrêter immédiatement et couper le moteur","Accélérer pour faire monter la pression"],[1],"机油压力灯亮立即停机，否则发动机报废。","la pression d'huile = 机油压力"],
+["M",4,"Le voyant de température du liquide de refroidissement s'allume. Je dois :", ["Ouvrir le bouchon du radiateur immédiatement","M'arrêter, couper le moteur et attendre le refroidissement avant tout contrôle","Verser de l'eau froide dans le moteur chaud"],[1],"水温高停车熄火，等冷却再查，热时开盖会被蒸汽烫伤。","le liquide de refroidissement = 冷却液"],
+["M",4,"Un voyant orange (ex. moteur, ABS) signifie :", ["Arrêt immédiat obligatoire dans tous les cas","Un dysfonctionnement à faire contrôler rapidement","Rien d'important"],[1],"橙灯=故障需尽快检修，一般可低速开到修理厂。","un dysfonctionnement = 故障"],
+["M",4,"La profondeur minimale des sculptures des pneus est de :", ["1,6 mm","3 mm","0,5 mm"],[0],"胎纹深度法定最低1.6mm，看磨损标记。低于此雨天极危险。","les sculptures = 胎纹"],
+["M",4,"La pression des pneus se contrôle :", ["À chaud après un long trajet","À froid, au moins une fois par mois et avant un long trajet","Uniquement au contrôle technique"],[1],"冷胎测压，每月至少一次、长途前必查。","à froid = 冷态"],
+["M",4,"Un pneu sous-gonflé provoque :", ["Une meilleure tenue de route","Une usure sur les bords, une surconsommation et un risque d'éclatement","Une usure au centre"],[1],"胎压低：胎肩磨损、费油、易爆胎。胎压高则胎面中央磨损。","sous-gonflé = 胎压不足；un éclatement = 爆胎"],
+["M",4,"Avant un long trajet autoroutier ou avec un véhicule chargé, il est conseillé de :", ["Dégonfler les pneus","Augmenter légèrement la pression selon les recommandations du constructeur","Ne rien changer"],[1],"高速/满载按厂家建议适当加压（约+0.2–0.3 bar）。","chargé = 满载的；le constructeur = 制造商"],
+["M",4,"L'ABS sert à :", ["Freiner plus court dans tous les cas","Éviter le blocage des roues pour garder la direction pendant un freinage d'urgence","Remplacer le freinage"],[1],"ABS防抱死，急刹时还能转向；不保证刹车距离更短。","le blocage = 抱死"],
+["M",4,"L'ESP (contrôle de stabilité) aide à :", ["Consommer moins","Corriger la trajectoire en cas de dérapage","Démarrer en côte"],[1],"ESP车身稳定系统防侧滑甩尾。","un dérapage = 打滑/侧滑"],
+["M",4,"Le régulateur de vitesse est déconseillé :", ["Sur autoroute dégagée","Par temps de pluie, brouillard ou circulation dense","De jour"],[1],"雨雾/拥堵不用定速巡航，反应会变慢。","un régulateur de vitesse = 定速巡航"],
+["M",4,"Le limiteur de vitesse sert à :", ["Ne pas dépasser la vitesse programmée","Rouler toujours à la même vitesse","Éviter les contrôles radar"],[0],"限速器设定上限防超速，油门踩到底可临时超越（看车型）。","programmé = 设定的"],
+["M",4,"Des essuie-glaces qui laissent des traces doivent être :", ["Ignorés","Remplacés : la visibilité sous la pluie en dépend","Utilisés plus vite"],[1],"雨刮刮不净就换，雨天视线靠它。","des traces = 痕迹"],
+["M",4,"Le niveau du liquide de frein qui baisse peut indiquer :", ["Une usure des plaquettes ou une fuite : à faire contrôler","Que tout va bien","Un besoin d'eau"],[0],"刹车油液位下降=刹车片磨损或泄漏，尽快检修。","les plaquettes = 刹车片；une fuite = 泄漏"],
+["M",4,"Je dois vérifier le niveau d'huile moteur :", ["Moteur tournant","À froid ou après quelques minutes d'arrêt, véhicule sur sol plat, avec la jauge","Jamais"],[1],"平地、熄火等几分钟后用油尺查机油。","une jauge = 油尺；plat = 平的"],
+["M",4,"Des freins qui grincent ou une pédale qui s'enfonce trop doivent :", ["Être ignorés","Être contrôlés sans attendre","Être huilés"],[1],"刹车异响/踏板变软立即检修。","grincer = 吱吱响"],
+["M",4,"L'éclairage du véhicule doit être vérifié :", ["Uniquement au contrôle technique","Régulièrement : un feu défaillant réduit la visibilité et peut être sanctionné","Jamais"],[1],"定期查灯光，坏灯影响被看见且罚款。","défaillant = 失效的"],
+["M",4,"Les feux de croisement mal réglés (trop hauts) :", ["Éclairent mieux sans gêner","Éblouissent les autres usagers","Sont autorisés"],[1],"近光调太高晃对向车，要校准。","mal réglés = 调校不当的"],
+["M",4,"La courroie de distribution doit être remplacée :", ["Jamais","Selon les préconisations du constructeur (kilométrage/âge), sinon risque de casse moteur","Uniquement si elle fait du bruit"],[1],"正时皮带按里程/年限换，断了发动机大修。","la courroie de distribution = 正时皮带"],
+["M",4,"Une batterie faible se manifeste par :", ["Un démarrage difficile, surtout par temps froid","Une meilleure accélération","Des pneus mous"],[0],"电瓶弱冷天难启动，定期检查。","une batterie = 电瓶"],
+["M",4,"Pour démarrer avec des câbles de démarrage, je branche :", ["Le + sur le -, au hasard","Le + sur le + des deux batteries, le - de la batterie donneuse sur une masse du véhicule en panne","Uniquement le -"],[1],"搭电：正对正，负极接故障车搭铁点，顺序别搞错。","des câbles de démarrage = 搭电线"],
+["M",4,"Le liquide lave-glace doit être :", ["Remplacé par de l'eau pure en hiver","Maintenu à niveau, avec un produit adapté au gel en hiver","Supprimé"],[1],"玻璃水保持液位，冬天用防冻型。","le lave-glace = 玻璃水；le gel = 结冰"],
+["M",4,"Un pare-brise fissuré dans le champ de vision du conducteur :", ["Est sans importance","Doit être réparé/remplacé : visibilité et contrôle technique en jeu","Peut être collé avec du scotch"],[1],"视野区裂纹影响年检和安全，要修。","fissuré = 有裂纹的"],
+["M",4,"Les amortisseurs usés provoquent :", ["Une meilleure tenue de route","Une distance de freinage allongée et une tenue de route dégradée","Une consommation réduite"],[1],"减震器磨损刹车变长、操控变差。","les amortisseurs = 减震器"],
+["M",4,"L'aide au freinage d'urgence (AFU) :", ["Remplace le conducteur","Amplifie le freinage quand un freinage brutal est détecté","Sert à stationner"],[1],"紧急制动辅助检测到猛踩时自动加力。","amplifier = 放大"],
+["M",4,"Les aides à la conduite (ADAS) :", ["Permettent de ne plus regarder la route","Assistent le conducteur qui reste responsable et vigilant","Conduisent à ma place"],[1],"驾驶辅助只是帮忙，司机仍全责并保持警觉。","assister = 辅助；responsable = 负责任的"],
+["M",4,"Un pneu crevé sur autoroute : je dois :", ["Changer la roue sur la bande d'arrêt d'urgence côté circulation","Me mettre en sécurité derrière la glissière et appeler le dépannage, surtout si le changement est dangereux","Rouler jusqu'à la prochaine sortie sur la jante"],[1],"高速爆胎优先人身安全，靠边到护栏外叫救援。","crevé = 爆了/扎了；le dépannage = 救援"],
+["M",4,"La roue de secours, si elle est de type « galette », doit être utilisée :", ["Comme une roue normale","Temporairement, à vitesse réduite (souvent 80 km/h max)","Sur autoroute à 130"],[1],"小尺寸备胎临时用、限速（常80），尽快修胎。","une galette = 小备胎"],
+["M",4,"Le voyant de ceinture de sécurité rappelle :", ["De boucler sa ceinture","Que la ceinture est défectueuse","Rien"],[0],"安全带提醒灯：系好安全带。","boucler = 系上"],
+["M",4,"Une direction qui tire d'un côté peut indiquer :", ["Un problème de parallélisme ou de pression des pneus","Que la route est en pente uniquement","Rien d'anormal"],[0],"方向跑偏查四轮定位和胎压。","le parallélisme = 四轮定位"],
+["M",4,"Le filtre à air encrassé provoque :", ["Une surconsommation et une perte de puissance","Une meilleure accélération","Rien"],[0],"空滤脏费油没劲，定期换。","encrassé = 堵塞脏的"],
+["M",4,"En cas de surchauffe moteur, mettre le chauffage à fond peut :", ["Aggraver la situation","Aider temporairement à évacuer la chaleur du moteur","Réparer la panne"],[1],"水温高临时开暖风最大可散热，但仍要尽快停车检修。","la surchauffe = 过热"],
+["M",4,"Les pneus hiver ou 4 saisons homologués sont obligatoires en période hivernale :", ["Partout en France","Dans certaines zones montagneuses signalées (loi montagne)","Uniquement à Paris"],[1],"山区冬季（11月–3月）部分地区强制雪胎/链条，看标志。","homologués = 认证的；montagneuse = 山区的"],
+["M",4,"Un bruit anormal ou une vibration au freinage doit :", ["Être surveillé pendant des mois","Motiver un contrôle rapide du système de freinage","Être masqué par la radio"],[1],"刹车异响震动尽快检修。","motiver = 促使"],
+["M",4,"Le niveau de liquide de refroidissement se contrôle :", ["Moteur chaud, bouchon ouvert","Moteur froid, entre les repères mini et maxi","Jamais"],[1],"冷车看冷却液液位在min-max之间。","les repères = 刻度标记"],
+["M",4,"Des pneus de dimensions différentes sur un même essieu sont :", ["Autorisés","Interdits : même dimension et structure par essieu","Conseillés"],[1],"同一轴轮胎规格结构必须一致。","un essieu = 车轴"],
+/* ===== S : Sécurité passagers et véhicule ===== */
+["S",4,"Le port de la ceinture de sécurité est obligatoire :", ["Uniquement à l'avant","Pour le conducteur et tous les passagers, à l'avant comme à l'arrière","Uniquement sur autoroute"],[1],"全车所有人必须系安全带，前后排一样。不系扣3分罚135欧。","le port = 佩戴"],
+["S",4,"Ne pas porter sa ceinture coûte au conducteur :", ["1 point","3 points et 135 € d'amende","Aucun point"],[1],"不系安全带扣3分。","coûter = 代价是"],
+["S",4,"Un enfant de moins de 10 ans doit en principe voyager :", ["À l'avant sans dispositif","À l'arrière, dans un dispositif de retenue adapté à sa taille et son poids","Sur les genoux d'un adulte"],[1],"10岁以下坐后排+适龄儿童座椅/增高垫。抱着坐不算保护。","un dispositif de retenue = 约束装置/儿童座椅"],
+["S",4,"Un siège enfant dos à la route à l'avant impose de :", ["Laisser l'airbag activé","Désactiver l'airbag passager avant","Mettre la ceinture par-dessus le siège"],[1],"前排反向儿童座椅必须关闭副驾气囊，否则气囊弹出致命。","dos à la route = 背向行驶方向"],
+["S",4,"Le système Isofix permet :", ["De fixer solidement le siège enfant à la carrosserie, réduisant les erreurs d'installation","De gonfler les pneus","D'attacher les bagages"],[0],"Isofix硬连接固定儿童座椅，减少装错。","solidement = 牢固地"],
+["S",4,"Un enfant doit utiliser un rehausseur jusqu'à environ :", ["1,10 m","1,35 m","1,50 m"],[1],"身高约1.35米以下用增高垫，让安全带位置正确。","un rehausseur = 增高垫"],
+["S",4,"La ceinture doit passer :", ["Sous le bras pour être à l'aise","Sur l'épaule et le bassin, sans être vrillée","Derrière le dos"],[1],"安全带过肩部和骨盆、不扭曲。腋下/背后系等于没系。","le bassin = 骨盆；vrillée = 扭曲的"],
+["S",4,"Une femme enceinte doit :", ["Ne pas mettre de ceinture","Mettre la ceinture, la partie ventrale sous le ventre, sur le bassin","Mettre uniquement la partie diagonale"],[1],"孕妇也要系，腰带放在肚子下方骨盆处。","enceinte = 怀孕的；ventrale = 腹部的"],
+["S",4,"Les objets libres dans l'habitacle lors d'un choc :", ["Restent en place","Deviennent des projectiles dangereux","Protègent les passagers"],[1],"急刹/碰撞时松散物品变炮弹，收进后备箱或固定。","un projectile = 飞射物"],
+["S",4,"Un animal dans la voiture doit être :", ["Libre sur les genoux du conducteur","Attaché ou dans une caisse de transport adaptée","Dans le coffre fermé sans aération"],[1],"宠物要系带或放运输箱，不能干扰驾驶。","une caisse de transport = 运输箱"],
+["S",4,"L'airbag complète la ceinture mais :", ["La remplace","Ne la remplace pas : sans ceinture, il peut être dangereux","Fonctionne sans ceinture aussi bien"],[1],"气囊是安全带的补充不是替代，不系带气囊反而伤人。","compléter = 补充"],
+["S",4,"Après un choc, même léger, un siège enfant impliqué doit :", ["Être réutilisé normalement","Être remplacé selon les recommandations, car sa structure peut être fragilisée","Être revendu"],[1],"事故后儿童座椅结构可能受损，按厂家建议更换。","fragilisée = 变脆弱的"],
+["S",4,"Le conducteur est responsable du port de la ceinture par :", ["Personne d'autre","Les passagers mineurs ; chaque passager majeur est responsable de la sienne","Uniquement lui-même"],[1],"司机对未成年乘客系带负责；成年乘客自己负责。","mineurs = 未成年的；majeurs = 成年的"],
+["S",4,"Rouler avec un pare-brise givré ou embué partiellement dégagé est :", ["Autorisé si on voit un peu","Dangereux et sanctionnable : il faut dégager entièrement la visibilité","Autorisé en ville"],[1],"挡风玻璃结霜起雾必须完全清除再走，只刮一个小洞违规危险。","givré = 结霜的；embué = 起雾的"],
+["S",4,"Pour désembuer rapidement le pare-brise, je peux utiliser :", ["La climatisation avec l'air dirigé vers le pare-brise","Un chiffon en roulant","Laisser faire"],[0],"空调除雾最快，风吹向挡风玻璃。","désembuer = 除雾"],
+["S",4,"Les vitres teintées à l'avant doivent laisser passer au moins :", ["30 % de la lumière","70 % de la lumière","Aucune règle"],[1],"前侧窗透光率至少70%，太黑的贴膜违规。","teintées = 染色的/贴膜的"],
+["S",4,"Un chargement qui masque la plaque d'immatriculation ou les feux arrière est :", ["Autorisé de jour","Interdit : plaque et feux doivent rester visibles","Autorisé pour les vélos"],[1],"货物不能挡车牌和尾灯，自行车架也要加牌照灯。","masquer = 遮挡"],
+["S",4,"Le nombre de passagers transportés ne doit pas dépasser :", ["Le nombre de places assises mentionné sur la carte grise","10 personnes","Aucune limite"],[0],"载人数不能超过行驶证核定座位数。","mentionné = 注明的"],
+["S",4,"En cas de crevaison, la roue de secours doit être gonflée :", ["On s'en occupe le jour venu","À la pression recommandée, vérifiée régulièrement","Au maximum possible"],[1],"备胎也要定期查气压，别用时没气。","une crevaison = 扎胎"],
+["S",4,"Les chaînes ou chaussettes à neige doivent être montées :", ["Sur la route, au milieu de la circulation","Dans un endroit sûr, avant d'être bloqué, en portant le gilet","Uniquement par un professionnel"],[1],"在安全处提前装防滑链，穿背心，别等陷住了。","des chaussettes à neige = 防滑袜"],
+["S",4,"Un extincteur dans la voiture est :", ["Obligatoire pour les voitures particulières","Recommandé, obligatoire pour certains véhicules (transport de personnes…)","Interdit"],[1],"私家车灭火器推荐不强制，客运车辆强制。","un extincteur = 灭火器"],
+["S",4,"Pour la sécurité des enfants, les portières arrière peuvent être équipées :", ["D'une sécurité enfant empêchant l'ouverture de l'intérieur","D'un verrouillage automatique uniquement","De rien"],[0],"后门儿童锁防孩子从里面开门。","empêcher = 阻止"],
+["S",4,"Transporter un enfant sur les genoux avec la ceinture autour des deux est :", ["Une bonne protection","Très dangereux : en cas de choc, l'adulte écrase l'enfant","Autorisé en ville"],[1],"抱孩子共用安全带碰撞时大人压伤孩子，极危险。","écraser = 压碎/压伤"],
+["S",4,"Le gilet de haute visibilité doit être rangé :", ["Dans le coffre, sous les bagages","À portée de main dans l'habitacle pour le mettre avant de sortir","À la maison"],[1],"反光背心放座舱随手处，下车前先穿上。","à portée de main = 随手可及"],
+["S",4,"En cas d'arrêt d'urgence sur autoroute, avant de sortir du véhicule je mets :", ["Le triangle","Le gilet de haute visibilité","Les feux de route"],[1],"先穿背心再下车。","d'urgence = 紧急的"],
+["S",4,"Les appuie-tête arrière doivent être relevés quand des passagers y sont assis pour :", ["Le confort uniquement","Protéger la nuque en cas de choc arrière","Mieux dormir"],[1],"后排头枕升起防追尾颈伤。","la nuque = 后颈"],
+["S",4,"Un siège enfant ne doit jamais être installé :", ["À l'arrière","Sur un siège équipé d'un airbag frontal actif s'il est dos à la route","Avec Isofix"],[1],"反向座椅不能放在气囊开启的座位前。","frontal = 正面的"],
+["S",4,"Vérifier les angles morts avant de changer de file est :", ["Facultatif si je mets le clignotant","Indispensable : rétroviseurs puis contrôle visuel par-dessus l'épaule","Inutile avec des rétroviseurs bien réglés"],[1],"变道打灯+看镜+回头看盲区，缺一不可。","indispensable = 必不可少的"],
+["S",4,"Le klaxon en agglomération est :", ["Autorisé librement","Interdit sauf danger immédiat","Obligatoire aux intersections"],[1],"市区禁鸣笛，除非立即危险。","sauf = 除非"],
+["S",4,"Hors agglomération, l'avertisseur sonore peut servir à :", ["Saluer un ami","Avertir d'un danger, notamment avant un virage sans visibilité","Faire avancer les voitures"],[1],"郊外鸣笛用于警告危险，如盲弯前。","un avertisseur sonore = 喇叭"],
+["S",4,"Un véhicule qui transporte des matières dangereuses porte :", ["Un panneau orange spécifique","Un gyrophare bleu","Rien de particulier"],[0],"危险品运输车有橙色标志，保持大距离。","les matières dangereuses = 危险品"],
+["S",4,"En suivant un camion transportant des matières inflammables, je dois :", ["Rester très près pour le surveiller","Augmenter fortement ma distance de sécurité","Le dépasser sans visibilité"],[1],"跟易燃危险品车拉大车距。","inflammables = 易燃的"],
+/* ===== E : Environnement ===== */
+["E",4,"L'écoconduite consiste notamment à :", ["Accélérer fort et freiner tard","Anticiper, rouler souplement et passer les rapports tôt","Rouler toujours au point mort"],[1],"生态驾驶：预判、柔和加速、早换挡、少急刹。","souple = 柔和的；les rapports = 挡位"],
+["E",4,"Rouler à 110 km/h au lieu de 130 sur autoroute permet d'économiser environ :", ["Rien","De l'ordre de 20 % de carburant sur ce trajet","50 % de carburant"],[1],"高速110比130省油约20%，时间只多一点。","économiser = 节省"],
+["E",4,"La climatisation en ville peut augmenter la consommation de :", ["1 %","Jusqu'à environ 10-20 % selon les conditions","50 %"],[1],"市区开空调油耗增加可达10–20%，适度使用。","selon = 根据"],
+["E",4,"Un véhicule mal entretenu (filtres, pneus sous-gonflés) :", ["Consomme plus et pollue davantage","Consomme moins","N'a aucun effet"],[0],"保养差、胎压低都费油增排。","entretenu = 保养的；polluer = 污染"],
+["E",4,"Couper le moteur lors d'un arrêt prolongé (plus d'environ 30 secondes, hors circulation) :", ["Abîme le moteur","Économise du carburant et réduit les émissions","Est interdit"],[1],"长时间停车熄火省油减排；自动启停系统就是干这个的。","les émissions = 排放"],
+["E",4,"La vignette Crit'Air sert à :", ["Payer le stationnement","Identifier le niveau de pollution du véhicule pour circuler dans les zones à faibles émissions (ZFE)","Remplacer la carte grise"],[1],"Crit'Air环保贴决定能否进低排放区ZFE。","les faibles émissions = 低排放"],
+["E",4,"Dans une zone à faibles émissions (ZFE), certains véhicules anciens peuvent être :", ["Toujours autorisés","Interdits de circulation selon leur vignette Crit'Air","Autorisés la nuit seulement"],[1],"ZFE按Crit'Air等级限行老车，违规罚款。","anciens = 老旧的"],
+["E",4,"Le covoiturage permet de :", ["Réduire le nombre de véhicules, les embouteillages et les émissions par personne","Rouler plus vite","Éviter l'assurance"],[0],"拼车减少车辆、拥堵和人均排放。","le covoiturage = 拼车"],
+["E",4,"Pour les petits trajets en ville, le moteur froid :", ["Consomme et pollue proportionnellement plus","Est plus efficace","Ne pollue pas"],[0],"冷启动短途最费油污染，短距离优先步行/自行车/公交。","proportionnellement = 按比例"],
+["E",4,"Jeter l'huile de vidange dans la nature ou les égouts est :", ["Autorisé en petite quantité","Interdit : elle doit être déposée en déchetterie ou chez un garagiste","Autorisé loin des habitations"],[1],"废机油必须送回收点，倒下水道/野外违法污染。","l'huile de vidange = 废机油；une déchetterie = 垃圾回收场"],
+["E",4,"Un pneu usagé doit être :", ["Brûlé dans le jardin","Déposé chez un professionnel ou en déchetterie pour recyclage","Jeté dans la nature"],[1],"废轮胎送专业回收，不能烧不能扔。","recyclage = 回收利用"],
+["E",4,"Anticiper les ralentissements et lever le pied tôt permet :", ["De consommer plus","D'économiser du carburant et de réduire l'usure des freins","De rouler plus vite"],[1],"提前松油门滑行省油又省刹车。","lever le pied = 松油门"],
+["E",4,"Le bruit excessif d'un véhicule (échappement modifié) est :", ["Autorisé le week-end","Sanctionnable","Sans importance"],[1],"改装排气噪音超标罚款。","un échappement = 排气管"],
+["E",4,"Une voiture électrique émet en roulant :", ["Autant de CO₂ qu'une essence","Aucune émission directe à l'échappement","Plus de particules fines"],[1],"电动车行驶零尾气排放（发电来源另算）。","directe = 直接的"],
+["E",4,"Choisir un itinéraire fluide plutôt qu'un raccourci embouteillé :", ["Consomme toujours plus","Peut consommer moins malgré une distance un peu plus longue","Est interdit"],[1],"畅通路线即使稍远也可能更省油。","un itinéraire = 路线；un raccourci = 近路"],
+["E",4,"Le régulateur de vitesse sur autoroute fluide aide à :", ["Consommer plus","Maintenir une vitesse stable et limiter la surconsommation","Dépasser les limites"],[1],"定速巡航保持匀速省油。","stable = 稳定的"],
+["E",4,"Transporter des charges inutiles en permanence dans le coffre :", ["N'a aucun effet","Augmente la consommation","Améliore la stabilité"],[1],"车上常年放重物费油，清理后备箱。","en permanence = 长期"],
+["E",4,"Les fenêtres ouvertes à grande vitesse :", ["Réduisent la consommation","Augmentent la traînée aérodynamique et la consommation","Refroidissent le moteur"],[1],"高速开窗增加风阻费油，此时空调更划算。","la traînée aérodynamique = 空气阻力"],
+["E",4,"Un entretien régulier du véhicule permet de :", ["Polluer davantage","Limiter la consommation et les émissions polluantes","Éviter le contrôle technique"],[1],"定期保养省油减排。","régulier = 定期的"],
+["E",4,"En cas de pic de pollution, les autorités peuvent :", ["Imposer la circulation différenciée selon la vignette Crit'Air","Interdire les vélos","Augmenter les limitations de vitesse"],[0],"污染高峰可按Crit'Air单双号/等级限行，并可能降限速。","un pic de pollution = 污染峰值"],
+["E",4,"Privilégier les transports en commun, le vélo ou la marche pour les trajets courts permet de :", ["Perdre du temps sans bénéfice","Réduire pollution, bruit et embouteillages","User la route"],[1],"短途公交/自行车/步行减排减堵。","privilégier = 优先选择"],
+["E",4,"Le stationnement moteur tournant longtemps (pour la climatisation) est :", ["Recommandé","À éviter : pollution et consommation inutiles, parfois sanctionné","Obligatoire en été"],[1],"原地怠速开空调浪费污染，避免。","inutiles = 无用的"],
+["E",4,"Une conduite agressive (accélérations et freinages brusques) peut augmenter la consommation de :", ["2 %","Jusqu'à environ 30-40 % en ville","Aucun effet"],[1],"激烈驾驶市区油耗可增30–40%。","brusques = 猛烈的"],
+["E",4,"Recycler une voiture en fin de vie se fait :", ["En l'abandonnant dans la nature","Dans un centre agréé de traitement des véhicules hors d'usage","En la vendant sans papiers"],[1],"报废车送正规拆解中心。","hors d'usage = 报废的；agréé = 认可的"],
+/* ===== Questions panneaux supplémentaires ===== */
+["L",1,"Que signifie ce panneau triangulaire avec un dos d'âne ?",["Un ralentisseur (dos d'âne) ou un cassis","Une route de montagne","Un passage surélevé pour piétons"],[0],"前方减速带/路面凹凸，减速通过。","un dos d'âne = 减速带；un cassis = 路面凹陷","ralentisseur"],
+["L",1,"Ce panneau triangulaire avec une chaussée rétrécie annonce :", ["Un élargissement","Un rétrécissement de la chaussée","Une fin de route"],[1],"前方道路变窄，靠右减速，注意对向。","un rétrécissement = 变窄","retrecissement"],
+["L",1,"Que signifie ce panneau rond bleu avec une flèche vers le bas à droite ?", ["Contournement obligatoire par la droite","Stationnement à droite","Fin de voie"],[0],"必须从右侧绕行（障碍物/安全岛）。","un contournement = 绕行","contournement"],
+["L",1,"Ce panneau triangulaire avec un rond-point dessiné annonce :", ["Un carrefour giratoire à proximité","Une priorité à droite","Un demi-tour obligatoire"],[0],"前方环岛，提前减速、准备让行入环。","à proximité = 在附近","giratoire"],
+["L",1,"Que signifie ce panneau avec « 30 » dans un cercle rouge sur fond blanc, avec la mention zone ?", ["Zone 30 : vitesse limitée à 30 dans tout le quartier","30 mètres de travaux","Stationnement 30 minutes"],[0],"Zone 30整个街区限速30，直到解除标志。","un quartier = 街区","zone30"],
+["L",1,"Ce panneau bleu carré avec un lit / une croix blanche peut indiquer :", ["Un hôpital ou un poste de secours à proximité","Un hôtel","Une pharmacie uniquement"],[0],"蓝色指示标志：医院/急救站方向。","un poste de secours = 急救站","hopital"],
+["L",2,"Un agent de circulation me fait signe de passer alors que le feu est rouge. Je dois :", ["Attendre le feu vert","Obéir à l'agent : ses gestes priment sur le feu et les panneaux","Passer lentement sans le regarder"],[1],"交警指挥优先于红绿灯和标志，必须服从。","primer sur = 优先于"],
+["L",2,"Les gestes d'un agent : bras levé verticalement signifie :", ["Passage libre","Arrêt pour tous les usagers","Tourner à gauche"],[1],"交警竖举手臂=所有方向停车。","verticalement = 竖直地"],
+["C",3,"À 110 km/h, la distance parcourue en 1 seconde est d'environ :", ["11 mètres","31 mètres","55 mètres"],[1],"110÷3.6≈31米/秒。","environ = 大约"],
+["C",2,"Je suis ébloui par les pleins phares d'un véhicule en face. Je dois :", ["Mettre aussi mes pleins phares","Ralentir, regarder vers le bord droit de la chaussée et ne pas fixer les phares","Fermer les yeux un instant"],[1],"被远光晃：减速、看右侧路边、不要直视。","fixer = 盯着看"],
+["R",2,"Sur une route en lacets de montagne, je dois :", ["Couper les virages","Rester dans ma voie, ralentir avant les virages et klaxonner si besoin sans visibilité","Rouler au centre"],[1],"山路弯道不切弯，入弯前减速。","en lacets = 盘山弯道"],
+["U",2,"Un véhicule de police avec gyrophare bleu mais sans avertisseur sonore derrière moi :", ["A toujours la priorité absolue","Je facilite son passage par courtoisie, la priorité absolue suppose l'usage des avertisseurs spéciaux","Je m'arrête immédiatement sur place"],[1],"蓝灯+警笛才是绝对优先；只亮灯礼让方便即可，不要急停。","par courtoisie = 出于礼让"],
+["D",3,"Refuser de présenter ses papiers lors d'un contrôle est :", ["Un droit","Sanctionnable","Autorisé si on est pressé"],[1],"拒绝出示证件会被处罚。","présenter = 出示"],
+["M",4,"Le voyant de batterie reste allumé moteur tournant. Cela indique :", ["Que la batterie charge bien","Un défaut de charge (alternateur/courroie) : risque de panne","Que les phares sont allumés"],[1],"充电灯常亮=发电机/皮带故障，会没电抛锚。","un alternateur = 发电机"],
+["S",4,"En cas de choc arrière, l'appuie-tête bien réglé protège surtout :", ["Le dos","La nuque et la tête (coup du lapin)","Les épaules"],[1],"头枕防追尾时颈部鞭打伤（coup du lapin）。","le coup du lapin = 颈部鞭打伤"],
+["E",4,"Passer les rapports de vitesse tôt (sans sous-régime) permet de :", ["Consommer moins de carburant","Abîmer le moteur","Rouler plus vite"],[0],"早升挡（别拖挡）省油。","le sous-régime = 转速过低拖挡"],
+["C",2,"Quels facteurs augmentent le temps de réaction ? (plusieurs réponses)",["La fatigue","L'alcool","Une bonne nuit de sommeil","Le téléphone"],[0,1,3],"疲劳、酒精、手机都延长反应时间；睡好觉是缩短。","un facteur = 因素"],
+["R",2,"Par temps de brouillard, je peux allumer : (plusieurs réponses)",["Les feux de croisement","Les feux de brouillard avant","Les feux de brouillard arrière","Les feux de route"],[0,1,2],"雾天：近光+前雾灯+后雾灯可以；远光不行（反射）。","le brouillard = 雾"],
+["D",3,"Quels équipements sont obligatoires à bord d'une voiture ? (plusieurs réponses)",["Le gilet de haute visibilité","Le triangle de présignalisation","L'extincteur","L'éthylotest"],[0,1],"私家车强制：反光背心+三角牌。灭火器和酒精仪推荐不强制。","un équipement = 设备"],
+["A",4,"Quels numéros permettent de joindre les secours ? (plusieurs réponses)",["Le 112","Le 15","Le 18","Le 118"],[0,1,2],"112通用、15医疗、18消防都是救援电话。","joindre = 联系上"],
+["L",3,"Sur autoroute, il est interdit de : (plusieurs réponses)",["Faire demi-tour","Circuler sur la bande d'arrêt d'urgence sans urgence","Dépasser par la gauche","Stationner sur la chaussée"],[0,1,3],"高速禁止掉头、非紧急走应急车道、停车；左侧超车是正常操作。","stationner = 停车"],
+["S",4,"Pour protéger un enfant en voiture, il faut : (plusieurs réponses)",["Un dispositif adapté à sa taille","Le placer de préférence à l'arrière","Le tenir dans les bras","Désactiver l'airbag si siège dos à la route à l'avant"],[0,1,3],"儿童座椅+后排优先+前排反向关气囊；抱着最危险。","de préférence = 最好"],
+["U",2,"Quels usagers sont considérés comme vulnérables ? (plusieurs réponses)",["Les piétons","Les cyclistes","Les conducteurs de poids lourds","Les motards"],[0,1,3],"行人、自行车、摩托是脆弱使用者；大货车司机有车身保护。","considérés comme = 被视为"],
+["M",4,"Avant un long trajet, je contrôle : (plusieurs réponses)",["La pression des pneus","Les niveaux (huile, liquide de refroidissement)","L'éclairage","La couleur des sièges"],[0,1,2],"长途前查胎压、油液、灯光。","un niveau = 液位"]
+];
+/* ============ Panneaux en SVG ============ */
+function tri(inner){return '<svg viewBox="0 0 100 100" role="img" aria-label="panneau"><path d="M50 8 L94 86 L6 86 Z" fill="#fff" stroke="#d8232a" stroke-width="9" stroke-linejoin="round"/>'+inner+'</svg>'}
+function circ(inner,fill){return '<svg viewBox="0 0 100 100" role="img" aria-label="panneau"><circle cx="50" cy="50" r="44" fill="'+(fill||'#fff')+'" stroke="#d8232a" stroke-width="10"/>'+inner+'</svg>'}
+function blueCirc(inner){return '<svg viewBox="0 0 100 100" role="img" aria-label="panneau"><circle cx="50" cy="50" r="45" fill="#0a5cb8"/>'+inner+'</svg>'}
+function square(inner,fill){return '<svg viewBox="0 0 100 100" role="img" aria-label="panneau"><rect x="6" y="6" width="88" height="88" rx="10" fill="'+(fill||'#0a5cb8')+'"/>'+inner+'</svg>'}
+var SIGNS={
+ "stop":'<svg viewBox="0 0 100 100" role="img" aria-label="STOP"><polygon points="30,6 70,6 94,30 94,70 70,94 30,94 6,70 6,30" fill="#d8232a" stroke="#fff" stroke-width="3"/><text x="50" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="sans-serif">STOP</text></svg>',
+ "cedez":'<svg viewBox="0 0 100 100" role="img" aria-label="cédez le passage"><path d="M8 14 L92 14 L50 90 Z" fill="#fff" stroke="#d8232a" stroke-width="9" stroke-linejoin="round"/></svg>',
+ "sens-interdit":circ('<rect x="16" y="41" width="68" height="18" fill="#fff"/>','#d8232a'),
+ "oblig-droite":blueCirc('<path d="M28 50 H66 M54 34 L72 50 L54 66" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "virage":tri('<path d="M38 78 C38 58 62 58 62 40" stroke="#111" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M50 44 L63 34 L68 50" fill="#111"/>'),
+ "lim50":circ('<text x="50" y="63" text-anchor="middle" font-size="36" font-weight="800" fill="#111" font-family="sans-serif">50</text>'),
+ "parking":square('<text x="50" y="72" text-anchor="middle" font-size="58" font-weight="800" fill="#fff" font-family="sans-serif">P</text>'),
+ "passage-pieton":square('<path d="M50 16 L82 74 L18 74 Z" fill="#fff"/><circle cx="50" cy="38" r="5" fill="#111"/><path d="M50 44 L46 56 L40 68 M50 44 L56 54 L62 64 M47 50 L38 56 M52 49 L60 44" stroke="#111" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M32 70 h36" stroke="#111" stroke-width="4"/>'),
+ "route-prioritaire":'<svg viewBox="0 0 100 100" role="img" aria-label="route prioritaire"><rect x="18" y="18" width="64" height="64" rx="6" transform="rotate(45 50 50)" fill="#fff" stroke="#c9ced6" stroke-width="2"/><rect x="29" y="29" width="42" height="42" rx="4" transform="rotate(45 50 50)" fill="#f7c948"/></svg>',
+ "fin-prioritaire":'<svg viewBox="0 0 100 100" role="img" aria-label="fin de route prioritaire"><rect x="18" y="18" width="64" height="64" rx="6" transform="rotate(45 50 50)" fill="#fff" stroke="#c9ced6" stroke-width="2"/><rect x="29" y="29" width="42" height="42" rx="4" transform="rotate(45 50 50)" fill="#f7c948"/><path d="M22 78 L78 22" stroke="#111" stroke-width="8"/></svg>',
+ "depasse-interdit":circ('<rect x="24" y="46" width="20" height="14" rx="3" fill="#111"/><rect x="56" y="46" width="20" height="14" rx="3" fill="#d8232a"/><circle cx="30" cy="64" r="4" fill="#111"/><circle cx="40" cy="64" r="4" fill="#111"/><circle cx="62" cy="64" r="4" fill="#d8232a"/><circle cx="72" cy="64" r="4" fill="#d8232a"/>'),
+ "stat-interdit":circ('<path d="M22 78 L78 22" stroke="#d8232a" stroke-width="10"/>','#0a5cb8'),
+ "arret-interdit":circ('<path d="M24 24 L76 76 M76 24 L24 76" stroke="#d8232a" stroke-width="10"/>','#0a5cb8'),
+ "feux":tri('<rect x="42" y="34" width="16" height="42" rx="4" fill="#111"/><circle cx="50" cy="43" r="5" fill="#d8232a"/><circle cx="50" cy="55" r="5" fill="#f7c948"/><circle cx="50" cy="67" r="5" fill="#12805c"/>'),
+ "enfants":tri('<circle cx="42" cy="40" r="5" fill="#111"/><path d="M42 46 L38 58 L32 70 M42 46 L48 56 L54 66 M40 51 L31 57 M44 50 L53 45" stroke="#111" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="63" cy="46" r="4" fill="#111"/><path d="M63 51 L60 61 L55 70 M63 51 L68 59 L73 66" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+ "piste-cyclable":blueCirc('<circle cx="34" cy="66" r="11" fill="none" stroke="#fff" stroke-width="5"/><circle cx="68" cy="66" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M34 66 L48 44 H62 L68 66 M48 44 L56 66 H34 M44 38 h10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'),
+ "danger":tri('<text x="50" y="76" text-anchor="middle" font-size="44" font-weight="800" fill="#111" font-family="sans-serif">!</text>'),
+ "fin-interdictions":'<svg viewBox="0 0 100 100" role="img" aria-label="fin des interdictions"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#9aa5b1" stroke-width="3"/><path d="M22 78 L78 22" stroke="#111" stroke-width="8"/></svg>',
+ "autoroute":square('<path d="M30 82 L44 22 M70 82 L56 22" stroke="#fff" stroke-width="6"/><path d="M50 76 v-8 M50 60 v-8 M50 44 v-8" stroke="#fff" stroke-width="5"/><rect x="18" y="14" width="64" height="10" fill="#fff"/>'),
+ "double-sens":tri('<path d="M42 74 V44 M34 54 L42 42 L50 54" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M62 38 V68 M54 58 L62 70 L70 58" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+ "ralentisseur":tri('<path d="M24 72 Q38 52 50 72 Q62 52 76 72" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/>'),
+ "retrecissement":tri('<path d="M34 76 V56 L44 40 M66 76 V56 L56 40" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/>'),
+ "contournement":blueCirc('<path d="M38 24 V56 Q38 74 56 74 H70 M58 62 L72 74 L58 86" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "giratoire":tri('<circle cx="50" cy="58" r="15" fill="none" stroke="#111" stroke-width="6"/><path d="M50 78 V64 M43 70 L50 62 L57 70" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>'),
+ "zone30":square('<circle cx="50" cy="42" r="26" fill="#fff" stroke="#d8232a" stroke-width="8"/><text x="50" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#111" font-family="sans-serif">30</text><text x="50" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="sans-serif">ZONE</text>','#fff'),
+ "hopital":square('<path d="M42 24 h16 v16 h16 v16 H58 v16 H42 V56 H26 V40 h16 Z" fill="#fff"/>')
+};
+var SIGN_NAMES={
+ "stop":["Arrêt obligatoire (STOP)","停车标志"],"cedez":["Cédez le passage","让行"],
+ "sens-interdit":["Sens interdit","禁止驶入"],"oblig-droite":["Obligation de tourner à droite","必须右转"],
+ "virage":["Virage dangereux à droite","右急弯"],"lim50":["Vitesse limitée à 50 km/h","限速50"],
+ "parking":["Parking","停车场"],"passage-pieton":["Passage pour piétons","人行横道"],
+ "route-prioritaire":["Route prioritaire","优先道路"],"fin-prioritaire":["Fin de route prioritaire","优先道路结束"],
+ "depasse-interdit":["Dépassement interdit","禁止超车"],"stat-interdit":["Stationnement interdit","禁止停车"],
+ "arret-interdit":["Arrêt et stationnement interdits","禁止停靠停车"],"feux":["Feux tricolores","前方红绿灯"],
+ "enfants":["Endroit fréquenté par les enfants","儿童常出没"],"piste-cyclable":["Piste cyclable obligatoire","自行车专用道"],
+ "danger":["Danger (précisé par panonceau)","其他危险"],"fin-interdictions":["Fin des interdictions","禁令解除"],
+ "autoroute":["Autoroute","高速公路开始"],"double-sens":["Circulation dans les deux sens","双向行驶"],
+ "ralentisseur":["Ralentisseur / dos d'âne","减速带"],"retrecissement":["Chaussée rétrécie","道路变窄"],
+ "contournement":["Contournement obligatoire par la droite","右侧绕行"],"giratoire":["Carrefour giratoire","前方环岛"],
+ "zone30":["Zone 30","30限速区"],"hopital":["Hôpital / secours","医院/急救"]
+};
+/* ============ État (session) ============ */
+var profiles={moi:{name:"Moi 我",answered:0,correct:0,best:null,wrong:{},exams:0},
+              ami:{name:"Mon ami 朋友",answered:0,correct:0,best:null,wrong:{},exams:0}};
+var cur="moi";
+var session=null; // {mode, list:[indices], pos, answers:[], exam:bool, timer}
+function P(){return profiles[cur]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function themeCount(t){return Q.filter(function(q){return q[0]===t}).length}
+function partCount(p){return Q.filter(function(q){return q[1]===p}).length}
+var app=document.getElementById("app");
+
+/* ============ Accueil ============ */
+function home(){
+  stopTimer(); session=null;
+  var p=P(), acc=p.answered?Math.round(p.correct/p.answered*100):0;
+  var wrongN=Object.keys(p.wrong).length;
+  var h='';
+  h+='<div class="hero"><h1>Code de la route</h1>'
+    +'<p>Entraînement à l\'examen théorique général (ETG) : questions et réponses <b>en français</b>, comme le jour de l\'examen. L\'explication en chinois n\'apparaît qu\'après ta réponse.</p>'
+    +'<p class="zh">🇫🇷 法语出题 · 答完才出中文解析 — 和真考试一样练，练的都是考点。</p>'
+    +'<p class="zh">🔊 每题先用法语朗读题目和选项，读完秒表才开始 20 秒倒计时；最后 5 秒秒表会晃、丁丁提醒，最后一声最大。</p>'
+    +'<div class="badges"><span class="badge">'+Q.length+' questions 原创题</span><span class="badge">Examen blanc : 40 questions</span>'
+    +'<span class="badge">🔊 朗读后 20 s / question</span><span class="badge">Réussite : 35/40 及格</span></div></div>';
+  h+='<div class="bar"><div class="profiles">'
+    +'<button class="chip'+(cur==="moi"?" on":"")+'" onclick="setProfile(\'moi\')">🙋 Moi 我</button>'
+    +'<button class="chip'+(cur==="ami"?" on":"")+'" onclick="setProfile(\'ami\')">🧑‍🤝‍🧑 Mon ami 朋友</button></div>'
+    +'<div class="watch-controls" style="margin-left:auto">'
+    +'<button class="mini" data-voice-btn onclick="toggleVoice()"></button>'
+    +'<button class="mini" data-sound-btn onclick="toggleSound()"></button></div></div>';
+  h+='<div class="stats">'
+    +'<div class="stat"><b>'+p.answered+'</b><span>Questions faites 已做题</span></div>'
+    +'<div class="stat"><b>'+(p.answered?acc+"%":"—")+'</b><span>Réussite 正确率</span></div>'
+    +'<div class="stat"><b>'+(p.best===null?"—":p.best+"/40")+'</b><span>Meilleur examen blanc 模拟最高分</span></div>'
+    +'<div class="stat"><b>'+wrongN+'</b><span>Erreurs à revoir 错题</span></div></div>';
+  h+='<h2>Modes d\'entraînement<span class="zh">练习模式</span></h2><div class="modes">'
+    +'<button class="mode primary" onclick="startExam()"><span class="ic">🎓</span><b>Examen blanc 模拟考试</b><small>40 questions selon la répartition officielle des 10 thèmes · la question et les réponses sont lues en français, puis 20 secondes pour répondre · pas de retour en arrière · 35/40 pour réussir</small></button>'
+    +'<button class="mode" onclick="startMixed(20)"><span class="ic">🔀</span><b>Série mixte 混合练习</b><small>20 questions au hasard, lues en français, 20 secondes après la lecture, correction immédiate avec explication en chinois</small></button>'
+    +'<button class="mode" onclick="startWrong()" '+(wrongN?"":"disabled style=opacity:.5")+ '><span class="ic">📕</span><b>Mes erreurs 错题本</b><small>'+(wrongN?wrongN+" question(s) à retravailler":"Aucune erreur pour le moment — fais d'abord une série !")+'</small></button>'
+    +'<button class="mode" onclick="showSigns()"><span class="ic">🛑</span><b>Les panneaux 路标图鉴</b><small>Reconnaître les panneaux en français, avec le sens en chinois</small></button>'
+    +'<button class="mode" onclick="showFiches()"><span class="ic">🔢</span><b>Les chiffres à connaître 必背数字</b><small>Vitesses, alcool, distances, points : les tableaux qui tombent à l\'examen</small></button>'
+    +'</div>';
+  h+='<h2>Les 4 parties<span class="zh">四大部分</span></h2><div class="modes">';
+  [1,2,3,4].forEach(function(n){
+    h+='<button class="mode" onclick="startPart('+n+')"><span class="ic">'+PARTS[n].ic+'</span><b>'+PARTS[n].fr+' '+PARTS[n].zh+'</b><small>'+partCount(n)+' questions · séries de 20</small></button>';
+  });
+  h+='</div>';
+  h+='<h2>Les 10 thèmes officiels<span class="zh">官方10主题（括号里是模拟考试题量）</span></h2><div class="themes">';
+  Object.keys(THEMES).forEach(function(t){
+    h+='<button class="theme" onclick="startTheme(\''+t+'\')"><span class="code">'+t+'</span><span><b>'+THEMES[t].fr+'</b><small>'+THEMES[t].zh+' · '+THEMES[t].exam+' à l\'examen</small></span><span class="n">'+themeCount(t)+' q.</span></button>';
+  });
+  h+='</div>';
+  h+='<footer>Questions originales rédigées selon le programme officiel de l\'ETG — elles ne reproduisent pas la banque officielle. Bon courage à vous deux ! 🚗💪</footer>';
+  app.innerHTML=h; window.scrollTo(0,0); refreshToggles();
+}
+function setProfile(k){cur=k;home()}
+
+/* ============ Démarrage des séries ============ */
+function pickByTheme(t,n){return shuffle(Q.map(function(q,i){return i}).filter(function(i){return Q[i][0]===t})).slice(0,n)}
+function startExam(){
+  var list=[];
+  Object.keys(THEMES).forEach(function(t){list=list.concat(pickByTheme(t,THEMES[t].exam))});
+  list=shuffle(list);
+  session={mode:"Examen blanc 模拟考试",list:list,pos:0,answers:[],exam:true,sel:[],checked:false};
+  renderQ(); beginQuestion();
+}
+function startMixed(n){session={mode:"Série mixte 混合练习",list:shuffle(Q.map(function(q,i){return i})).slice(0,n),pos:0,answers:[],exam:false,sel:[],checked:false};renderQ();beginQuestion()}
+function startPart(n){var idx=shuffle(Q.map(function(q,i){return i}).filter(function(i){return Q[i][1]===n})).slice(0,20);
+  session={mode:PARTS[n].fr+" "+PARTS[n].zh,list:idx,pos:0,answers:[],exam:false,sel:[],checked:false};renderQ();beginQuestion()}
+function startTheme(t){var idx=shuffle(Q.map(function(q,i){return i}).filter(function(i){return Q[i][0]===t})).slice(0,20);
+  session={mode:THEMES[t].fr,list:idx,pos:0,answers:[],exam:false,sel:[],checked:false};renderQ();beginQuestion()}
+function startWrong(){var idx=Object.keys(P().wrong).map(Number);if(!idx.length)return;
+  session={mode:"Mes erreurs 错题本",list:shuffle(idx),pos:0,answers:[],exam:false,sel:[],checked:false,wrongMode:true};renderQ();beginQuestion()}
+
+/* ============ 朗读 + 秒表计时 ============
+   每题先用法语朗读题目和选项，读完才开始 20 秒倒计时。
+   计时中每秒滴答一声；最后 5 秒秒表晃动、每秒「丁」一声；
+   时间到最后一声「丁」最大最长。 */
+var ANSWER_SECONDS=20;
+var voiceOn=true, soundOn=true;
+var timerId=null, timeLeft=ANSWER_SECONDS, deadline=0, lastWholeSec=ANSWER_SECONDS;
+var watchState="idle", expired=false;
+var speechGen=0, reading=false;
+var audioCtx=null;
+
+function refreshToggles(){
+  document.querySelectorAll("[data-voice-btn]").forEach(function(b){
+    b.textContent=voiceOn?"🔊 朗读：开":"🔇 朗读：关";
+    b.className="mini "+(voiceOn?"on":"off");
+  });
+  document.querySelectorAll("[data-sound-btn]").forEach(function(b){
+    b.textContent=soundOn?"🔔 秒表声：开":"🔕 秒表声：关";
+    b.className="mini "+(soundOn?"on":"off");
+  });
+}
+function toggleVoice(){
+  voiceOn=!voiceOn; refreshToggles();
+  if(!voiceOn&&reading){
+    /* 关掉朗读：立刻停读，马上开始计时 */
+    stopReading();
+    if(session&&!session.checked)startCountdown();
+  }
+}
+function toggleSound(){
+  soundOn=!soundOn; refreshToggles();
+  if(soundOn){ensureAudio(); playTick(true);}
+}
+
+/* ---- Sons du chronomètre (WebAudio, aucun fichier) ---- */
+function ensureAudio(){
+  if(!soundOn)return null;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    return audioCtx;
+  }catch(e){return null}
+}
+function tone(freq,dur,vol,type,delay){
+  var ctx=ensureAudio(); if(!ctx)return;
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function playTick(high){ /* 滴 / 答 交替 */
+  tone(high?1900:1450,0.045,0.10,"triangle",0);
+  tone(high?2600:2100,0.025,0.05,"sine",0);
+}
+function playDing(final){ /* 丁 : clochette ; la dernière, plus forte et plus longue */
+  if(final){
+    tone(1568,1.15,0.55,"sine",0);
+    tone(2093,0.9,0.30,"sine",0);
+    tone(3136,0.55,0.16,"sine",0);
+    tone(1568,0.9,0.28,"sine",0.16);
+  }else{
+    tone(1568,0.45,0.24,"sine",0);
+    tone(2093,0.32,0.11,"sine",0);
+  }
+}
+
+/* ---- Lecture en français ---- */
+function frenchVoice(){
+  try{
+    var vs=window.speechSynthesis.getVoices();
+    var fr=vs.filter(function(v){return /^fr/i.test(v.lang)});
+    if(!fr.length)return null;
+    var pref=["Amélie","Amelie","Audrey","Thomas","Google français","Microsoft Denise","Microsoft Henri"];
+    for(var i=0;i<pref.length;i++){
+      var hit=fr.filter(function(v){return v.name.indexOf(pref[i])>=0})[0];
+      if(hit)return hit;
+    }
+    return fr.filter(function(v){return /fr[-_]FR/i.test(v.lang)})[0]||fr[0];
+  }catch(e){return null}
+}
+if(window.speechSynthesis){
+  try{window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices()};}catch(e){}
+}
+function ttsText(t){
+  return String(t)
+    .replace(/km\/h/g," kilomètres par heure")
+    .replace(/g\/L/g," grammes par litre")
+    .replace(/€/g," euros")
+    .replace(/%/g," pour cent")
+    .replace(/«/g," ").replace(/»/g," ")
+    .replace(/\s*\/\s*/g," ou ")
+    .replace(/(\d)\s*-\s*(\d)/g,"$1 à $2")
+    .replace(/\s+/g," ").trim();
+}
+function clearReadingHighlight(){
+  document.querySelectorAll(".reading").forEach(function(el){
+    if(el.id!=="stopwatch")el.classList.remove("reading");
+  });
+}
+function stopReading(){
+  speechGen++; reading=false;
+  clearReadingHighlight();
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}
+}
+function readQuestionThenTimer(){
+  var s=session; if(!s)return;
+  var q=Q[s.list[s.pos]];
+  var gen=++speechGen;
+  stopCountdownOnly(); expired=false; timeLeft=ANSWER_SECONDS; lastWholeSec=ANSWER_SECONDS;
+  setWatchState("reading"); updateTimer(ANSWER_SECONDS*1000);
+  if(!voiceOn||!window.speechSynthesis){
+    reading=false; startCountdown(); return;
+  }
+  reading=true;
+  var letters=["A","B","C","D","E"];
+  var segs=[{text:ttsText(q[2]),el:"qtext"}];
+  if(q[4].length>1)segs.push({text:"Plusieurs réponses possibles.",el:null});
+  q[3].forEach(function(o,i){
+    segs.push({text:"Réponse "+letters[i]+". "+ttsText(o),el:"opt"+i});
+  });
+  try{window.speechSynthesis.cancel()}catch(e){}
+  var idx=0;
+  function nextSeg(){
+    if(gen!==speechGen)return;
+    clearReadingHighlight();
+    if(idx>=segs.length){
+      reading=false;
+      if(session&&!session.checked)startCountdown();
+      else setWatchState("done","✅ 已确认","点「下一题」继续");
+      return;
+    }
+    var seg=segs[idx++];
+    if(seg.el){var el=document.getElementById(seg.el); if(el)el.classList.add("reading");}
+    var done=false;
+    var words=seg.text.split(/\s+/).length;
+    var safety=setTimeout(finishSeg,3000+words*700); /* filet si onend ne vient jamais */
+    function finishSeg(){
+      if(done)return; done=true; clearTimeout(safety);
+      if(gen===speechGen)nextSeg();
+    }
+    try{
+      var u=new SpeechSynthesisUtterance(seg.text);
+      u.lang="fr-FR"; u.rate=0.95; u.pitch=1;
+      var v=frenchVoice(); if(v)u.voice=v;
+      u.onend=finishSeg; u.onerror=finishSeg;
+      window.speechSynthesis.speak(u);
+    }catch(e){finishSeg()}
+  }
+  setTimeout(function(){if(gen===speechGen)nextSeg()},260);
+}
+function replayQuestion(){
+  if(!session)return;
+  ensureAudio();
+  readQuestionThenTimer();
+}
+function beginQuestion(){
+  ensureAudio(); /* appelé depuis un clic : débloque le son sur mobile */
+  readQuestionThenTimer();
+}
+
+/* ---- Compte à rebours 20 s ---- */
+function stopCountdownOnly(){if(timerId){clearInterval(timerId);timerId=null}}
+function stopTimer(){stopCountdownOnly(); stopReading(); expired=false;}
+function startCountdown(){
+  if(!session||session.checked)return;
+  stopCountdownOnly(); expired=false;
+  timeLeft=ANSWER_SECONDS; lastWholeSec=ANSWER_SECONDS;
+  deadline=Date.now()+ANSWER_SECONDS*1000;
+  setWatchState("counting"); updateTimer(ANSWER_SECONDS*1000);
+  playTick(true);
+  timerId=setInterval(tickTimer,100);
+}
+function tickTimer(){
+  var remain=Math.max(0,deadline-Date.now());
+  timeLeft=Math.ceil(remain/1000);
+  updateTimer(remain);
+  if(timeLeft!==lastWholeSec){
+    lastWholeSec=timeLeft;
+    if(timeLeft>5)playTick(timeLeft%2===0);       /* 滴答 */
+    else if(timeLeft>=1){playDing(false);          /* 丁 丁 丁 丁 丁 */
+      if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
+  }
+  if(remain<=0)expireTime();
+}
+function expireTime(){
+  stopCountdownOnly(); expired=true; timeLeft=0;
+  updateTimer(0);
+  setWatchState("done","⏰ Temps écoulé ! 时间到！","最后一声丁 — 看正确答案");
+  playDing(true); /* 最后一声，最大 */
+  if(navigator.vibrate)try{navigator.vibrate([120,60,200])}catch(e){}
+  var sess=session, pos=sess?sess.pos:-1;
+  setTimeout(function(){
+    if(session!==sess||!session||session.pos!==pos||session.checked)return;
+    if(session.exam)nextQ(true);
+    else showFeedback(true);
+  },850);
+}
+function setWatchState(state,main,sub){
+  watchState=state;
+  var sw=document.getElementById("stopwatch");
+  if(sw){
+    sw.classList.toggle("reading",state==="reading");
+    if(state!=="counting")sw.classList.remove("urgent");
+  }
+  var st=document.getElementById("watchStatus"), sb=document.getElementById("watchSub");
+  if(st&&main)st.textContent=main;
+  if(sb&&sub)sb.textContent=sub;
+  if(!main&&st&&sb){
+    if(state==="reading"){st.textContent="🔊 正在朗读题目和选项…";sb.textContent="先听完 — 读完自动开始 20 秒计时";}
+    else if(state==="counting"){st.textContent="⏱ 计时中，选好后点确认";sb.textContent="最后 5 秒秒表会晃动、丁丁提醒";}
+  }
+}
+function updateTimer(remainMs){
+  var remain=(remainMs===undefined)?Math.max(timeLeft,0)*1000:remainMs;
+  var frac=Math.max(0,Math.min(1,remain/(ANSWER_SECONDS*1000)));
+  var num=document.getElementById("watchNum");
+  if(num)num.textContent=Math.max(timeLeft,0);
+  var hand=document.getElementById("watchHand");
+  if(hand)hand.style.transform="rotate("+((1-frac)*360)+"deg)";
+  var arc=document.getElementById("watchArc");
+  if(arc){var C=2*Math.PI*41;arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*(1-frac);}
+  var bar=document.getElementById("timebar");
+  if(bar)bar.style.width=(frac*100)+"%";
+  var urgent=(watchState==="counting"&&timeLeft<=5&&remain>0);
+  var sw=document.getElementById("stopwatch");
+  if(sw)sw.classList.toggle("urgent",urgent);
+  if(urgent){
+    var st=document.getElementById("watchStatus");
+    if(st)st.textContent="⚠️ 最后 "+timeLeft+" 秒，快选！";
+  }
+}
+
+/* ============ Affichage question ============ */
+function renderQ(){
+  var s=session, qi=s.list[s.pos], q=Q[qi];
+  s.sel=[]; s.checked=false;
+  var multi=q[4].length>1;
+  var h='<div class="qcard">';
+  h+='<div class="qtop"><span class="tag">'+esc(s.mode)+'</span>'
+    +'<span class="tag">'+THEMES[q[0]].fr+'</span>'
+    +'<span class="tag">Question '+(s.pos+1)+' / '+s.list.length+'</span>'
+    +'</div>';
+  h+='<div class="progress"><i style="width:'+(s.pos/s.list.length*100)+'%"></i></div>';
+  h+='<div class="watchbar">'
+    +'<div class="stopwatch" id="stopwatch" role="timer" aria-label="Chronomètre 20 secondes 秒表">'
+    +'<svg viewBox="0 0 100 112" aria-hidden="true">'
+    +'<rect class="crown" x="41" y="2" width="18" height="9" rx="3"/>'
+    +'<rect class="crown" x="46" y="10" width="8" height="10"/>'
+    +'<circle class="case" cx="50" cy="60" r="44"/>'
+    +'<circle class="ticks" cx="50" cy="60" r="35"/>'
+    +'<circle class="arc" id="watchArc" cx="50" cy="60" r="41" transform="rotate(-90 50 60)"/>'
+    +'<g id="watchHand"><line class="hand" x1="50" y1="68" x2="50" y2="27"/></g>'
+    +'<circle class="pin" cx="50" cy="60" r="4"/></svg>'
+    +'<div class="watch-num" id="watchNum">20</div></div>'
+    +'<div class="watch-info"><b id="watchStatus">🔊 正在朗读题目和选项…</b>'
+    +'<span id="watchSub">先听完 — 读完自动开始 20 秒计时</span>'
+    +'<div class="progress"><i class="time" id="timebar" style="width:100%"></i></div></div>'
+    +'<div class="watch-controls">'
+    +'<button class="mini on" onclick="replayQuestion()">↻ 重读</button>'
+    +'<button class="mini" data-voice-btn onclick="toggleVoice()"></button>'
+    +'<button class="mini" data-sound-btn onclick="toggleSound()"></button>'
+    +'</div></div>';
+  if(q[7]&&SIGNS[q[7]])h+='<div class="signbox">'+SIGNS[q[7]]+'</div>';
+  h+='<p class="qtext" id="qtext">'+esc(q[2])+'</p>';
+  h+='<p class="qhint">'+(multi?"Plusieurs réponses possibles — coche toutes les bonnes. 多选：选出所有正确答案":"Une seule bonne réponse. 单选")+'</p>';
+  h+='<div class="opts" id="opts">';
+  var letters=["A","B","C","D","E"];
+  q[3].forEach(function(o,i){
+    h+='<button class="opt" id="opt'+i+'" onclick="toggleOpt('+i+')"><span class="letter">'+letters[i]+'</span><span>'+esc(o)+'</span></button>';
+  });
+  h+='</div><div id="feedback"></div>';
+  h+='<div class="actions">'
+    +'<button class="btn" id="validateBtn" onclick="validate()" disabled>'+(s.exam?"Valider 确认":"Valider 看答案")+'</button>'
+    +'<button class="btn ghost" id="nextBtn" onclick="nextQ(false)" style="display:none">'+(s.pos+1>=s.list.length?"Voir le résultat 看结果":"Question suivante 下一题")+' →</button>'
+    +'<button class="btn ghost" onclick="quit()">✕ Quitter 退出</button></div>';
+  h+='</div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+  watchState="reading"; timeLeft=ANSWER_SECONDS; expired=false;
+  refreshToggles(); updateTimer(ANSWER_SECONDS*1000);
+}
+function toggleOpt(i){
+  var s=session; if(!s||s.checked||expired)return;
+  var q=Q[s.list[s.pos]], multi=q[4].length>1;
+  if(multi){var k=s.sel.indexOf(i); if(k>=0)s.sel.splice(k,1); else s.sel.push(i)}
+  else s.sel=[i];
+  q[3].forEach(function(_,j){document.getElementById("opt"+j).classList.toggle("sel",s.sel.indexOf(j)>=0)});
+  document.getElementById("validateBtn").disabled=s.sel.length===0;
+}
+function isCorrect(q,sel){
+  if(sel.length!==q[4].length)return false;
+  return q[4].every(function(a){return sel.indexOf(a)>=0});
+}
+function validate(){
+  var s=session; if(!s||s.checked||expired)return;
+  if(s.exam){nextQ(false);return}
+  stopReading(); stopCountdownOnly();
+  showFeedback(false);
+}
+function showFeedback(timeout){
+  var s=session, qi=s.list[s.pos], q=Q[qi];
+  s.checked=true; expired=false;
+  var ok=!timeout&&isCorrect(q,s.sel);
+  record(qi,ok);
+  s.answers[s.pos]={qi:qi,sel:s.sel.slice(),ok:ok,timeout:!!timeout};
+  q[3].forEach(function(_,j){
+    var el=document.getElementById("opt"+j); el.disabled=true;
+    if(q[4].indexOf(j)>=0)el.classList.add("good");
+    else if(s.sel.indexOf(j)>=0)el.classList.add("bad");
+  });
+  var letters=["A","B","C","D","E"];
+  var good=q[4].map(function(a){return letters[a]}).join(" + ");
+  document.getElementById("feedback").innerHTML=
+    '<div class="feedback '+(ok?"ok":"ko")+'"><b class="t">'+(timeout?"⏰ Temps écoulé ! 时间到 — bonne réponse : "+good:(ok?"✅ Bonne réponse ! 答对了":"❌ Mauvaise réponse 答错了 — bonne réponse : "+good))+'</b>'
+    +'<div>'+esc(q[5])+'</div>'
+    +(q[6]?'<div class="vocab">📖 Vocabulaire 生词：'+esc(q[6])+'</div>':'')+'</div>';
+  document.getElementById("validateBtn").style.display="none";
+  document.getElementById("nextBtn").style.display="";
+  setWatchState("done",timeout?"⏰ Temps écoulé 时间到":"✅ 已确认，看解析","点「下一题」继续，下一题会先朗读");
+}
+function record(qi,ok){
+  var p=P(); p.answered++; if(ok){p.correct++; delete p.wrong[qi]} else p.wrong[qi]=1;
+}
+function nextQ(timeout){
+  var s=session; if(!s)return;
+  stopReading(); stopCountdownOnly();
+  if(s.exam){
+    var qi=s.list[s.pos], q=Q[qi];
+    var ok=!timeout&&isCorrect(q,s.sel);
+    s.answers[s.pos]={qi:qi,sel:timeout?[]:s.sel.slice(),ok:ok,timeout:!!timeout};
+    record(qi,ok);
+  }
+  s.pos++;
+  if(s.pos>=s.list.length){finish();return}
+  renderQ();
+  beginQuestion();
+}
+function quit(){stopTimer();home()}
+
+/* ============ Résultats ============ */
+function finish(){
+  stopTimer();
+  var s=session, total=s.list.length;
+  var score=s.answers.filter(function(a){return a&&a.ok}).length;
+  var p=P();
+  if(s.exam){p.exams++; if(p.best===null||score>p.best)p.best=score}
+  var pass=s.exam?score>=35:score/total>=0.875;
+  var h='<div class="qcard"><div class="scorebig">'
+    +'<div class="num">'+score+'<span style="font-size:30px;color:var(--muted)"> / '+total+'</span></div>'
+    +'<div class="verdict '+(pass?"pass":"fail")+'">'
+    +(s.exam?(pass?"🎉 Réussi ! 模拟考试及格（≥35/40）":"😅 Pas encore — il faut 35/40 还差一点，继续练！")
+             :(pass?"🎉 Excellent ! 非常棒":"💪 Continue, regarde les corrections ci-dessous 看下面解析"))+'</div></div>';
+  // répartition par thème
+  var byT={};
+  s.answers.forEach(function(a){if(!a)return;var t=Q[a.qi][0];byT[t]=byT[t]||{n:0,ok:0};byT[t].n++;if(a.ok)byT[t].ok++});
+  h+='<h2>Par thème<span class="zh">各主题得分</span></h2><div class="breakdown">';
+  Object.keys(byT).forEach(function(t){
+    var b=byT[t];
+    h+='<div class="brow"><span>'+t+' · '+THEMES[t].fr+' <span style="color:var(--muted)">'+THEMES[t].zh+'</span></span><b>'+b.ok+'/'+b.n+'</b>'
+      +'<span class="track"><i style="width:'+(b.ok/b.n*100)+'%"></i></span></div>';
+  });
+  h+='</div>';
+  h+='<div class="actions">'
+    +(s.exam?'<button class="btn" onclick="startExam()">↻ Nouvel examen blanc 再来一套</button>'
+            :'<button class="btn" onclick="startMixed(20)">↻ Nouvelle série 再练20题</button>')
+    +'<button class="btn ghost" onclick="home()">🏠 Accueil 回首页</button></div>';
+  // corrections
+  var letters=["A","B","C","D","E"];
+  h+='<h2>Corrections<span class="zh">逐题解析（错题已自动进错题本）</span></h2><div class="review">';
+  s.answers.forEach(function(a,idx){
+    if(!a)return; var q=Q[a.qi];
+    var good=q[4].map(function(x){return letters[x]+". "+q[3][x]}).join(" ＋ ");
+    var mine=a.timeout?"⏱ Temps écoulé 超时未答":(a.sel.length?a.sel.map(function(x){return letters[x]}).join(" + "):"—");
+    h+='<div class="rev"><div class="rq">'+(a.ok?"✅":"❌")+' '+(idx+1)+'. '+esc(q[2])+'</div>'
+      +'<div class="ra">Ta réponse 你的答案：<b>'+esc(mine)+'</b> · Bonne réponse 正确答案：<b>'+esc(good)+'</b></div>'
+      +'<div class="rzh">'+esc(q[5])+(q[6]?' <br>📖 '+esc(q[6]):'')+'</div></div>';
+  });
+  h+='</div></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+
+/* ============ Panneaux & fiches ============ */
+function showSigns(){
+  stopTimer();
+  var h='<h2 style="margin-top:4px">Les panneaux<span class="zh">路标图鉴 — 先读法语，再看中文</span></h2><div class="signs">';
+  Object.keys(SIGN_NAMES).forEach(function(k){
+    h+='<div class="signcard">'+SIGNS[k]+'<b>'+SIGN_NAMES[k][0]+'</b><span>'+SIGN_NAMES[k][1]+'</span></div>';
+  });
+  h+='</div><div class="actions"><button class="btn" onclick="startPart(1)">🛑 S\'entraîner sur les panneaux 练路标题</button>'
+    +'<button class="btn ghost" onclick="home()">🏠 Accueil 回首页</button></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+function table(title,zh,head,rows){
+  var h='<h2>'+title+'<span class="zh">'+zh+'</span></h2><div class="tablewrap"><table><tr>';
+  head.forEach(function(c){h+='<th>'+c+'</th>'});
+  h+='</tr>';
+  rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+c+'</td>'});h+='</tr>'});
+  return h+'</table></div>';
+}
+function showFiches(){
+  stopTimer();
+  var h='<h2 style="margin-top:4px">Les chiffres à connaître<span class="zh">必背数字表</span></h2>';
+  h+=table("Vitesses maximales","限速",["Route 道路","Temps sec 晴天","Pluie 雨天","Jeune conducteur 新手"],[
+    ["Agglomération 市区","50","50","50"],
+    ["Zone 30 / zone de rencontre","30 / 20","30 / 20","30 / 20"],
+    ["Route hors agglomération 普通公路","80 (90 si panneau)","80","80"],
+    ["Voie rapide à chaussées séparées 快速路","110","100","100"],
+    ["Autoroute 高速公路","130","110","110"],
+    ["Brouillard, visibilité &lt; 50 m 浓雾","50 partout 全部50","—","50"]]);
+  h+=table("Alcool","酒精",["Situation 情况","Seuil 限值"],[
+    ["Conducteur expérimenté 普通驾驶员","0,5 g/L de sang"],
+    ["Période probatoire 新手期","0,2 g/L de sang"],
+    ["Délit 犯罪","≥ 0,8 g/L de sang"],
+    ["Élimination 代谢速度","0,10 à 0,15 g/L par heure 每小时"],
+    ["Un verre standard 一杯标准酒","+ 0,20 à 0,25 g/L environ"]]);
+  h+=table("Distances","距离（干燥路面）",["Vitesse 速度","Réaction 1 s 反应距离","Arrêt total 停车总距离"],[
+    ["50 km/h","≈ 14 m","≈ 25-28 m"],["90 km/h","≈ 25 m","≈ 65-70 m"],["130 km/h","≈ 36 m","≈ 120 m"],
+    ["Distance de sécurité 安全车距","2 secondes minimum 至少2秒","Autoroute : 2 traits 高速留两个标线段"],
+    ["Dépasser un cycliste 超自行车","1 m en ville 市区","1,5 m hors agglomération 郊外"]]);
+  h+=table("Points retirés","扣分表",["Infraction 违规","Points 扣分"],[
+    ["Alcool 0,5-0,8 / stupéfiants / refus de dépistage","6"],
+    ["Excès de vitesse ≥ 50 km/h","6"],
+    ["Feu rouge / STOP / sens interdit 闯红灯·STOP·逆行","4"],
+    ["Excès de vitesse 40-50 km/h","4"],
+    ["Téléphone en main / ceinture / distance de sécurité 手机·安全带·车距","3"],
+    ["Ligne continue franchie 跨实线","3"],
+    ["Excès de vitesse 20-30 km/h","2"],
+    ["Excès de vitesse &lt; 20 km/h / ligne continue chevauchée 压实线","1"]]);
+  h+=table("Urgences","紧急电话",["Numéro 号码","Service 用途"],[
+    ["112","Urgences européennes 欧洲通用"],["15","SAMU 医疗急救"],["17","Police 警察"],
+    ["18","Pompiers 消防"],["114","Secours par SMS 短信报警（听障）"]]);
+  h+='<div class="actions"><button class="btn" onclick="startMixed(20)">🔀 S\'entraîner 练20题</button>'
+    +'<button class="btn ghost" onclick="home()">🏠 Accueil 回首页</button></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
