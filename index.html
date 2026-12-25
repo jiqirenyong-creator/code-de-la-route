@@ -793,7 +793,7 @@ function stopReading(){
   clearReadingHighlight();
   try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}
 }
-function readQuestionThenTimer(){
+function readQuestionThenTimer(immediate){
   var s=session; if(!s)return;
   var q=Q[s.list[s.pos]];
   var gen=++speechGen;
@@ -809,7 +809,10 @@ function readQuestionThenTimer(){
   q[3].forEach(function(o,i){
     segs.push({text:"Réponse "+letters[i]+". "+ttsText(o),el:"opt"+i});
   });
-  try{window.speechSynthesis.cancel()}catch(e){}
+  try{
+    if(window.speechSynthesis.speaking||window.speechSynthesis.pending)
+      window.speechSynthesis.cancel();
+  }catch(e){}
   var idx=0;
   function nextSeg(){
     if(gen!==speechGen)return;
@@ -854,12 +857,14 @@ function readQuestionThenTimer(){
     }
     speakOnce(true);
   }
-  setTimeout(function(){if(gen===speechGen)nextSeg()},260);
+  /* Sur mobile, speak() doit partir dans le geste du clic, sans setTimeout */
+  if(immediate)nextSeg();
+  else setTimeout(function(){if(gen===speechGen)nextSeg()},260);
 }
 function replayQuestion(){
   if(!session)return;
   ensureAudio();
-  readQuestionThenTimer();
+  readQuestionThenTimer(true);
 }
 function beginQuestion(){
   ensureAudio(); /* appelé depuis un clic : débloque le son sur mobile */
@@ -869,7 +874,7 @@ function beginQuestion(){
       if(window.speechSynthesis.paused)window.speechSynthesis.resume();
     }
   }catch(e){}
-  readQuestionThenTimer();
+  readQuestionThenTimer(true);
 }
 
 /* ---- Compte à rebours 20 s ---- */
