@@ -760,12 +760,21 @@ function frenchVoice(){
     var vs=window.speechSynthesis.getVoices();
     var fr=vs.filter(function(v){return /^fr/i.test(v.lang)});
     if(!fr.length)return null;
-    var pref=["Amélie","Amelie","Audrey","Thomas","Google français","Microsoft Denise","Microsoft Henri"];
-    for(var i=0;i<pref.length;i++){
-      var hit=fr.filter(function(v){return v.name.indexOf(pref[i])>=0})[0];
-      if(hit)return hit;
+    /* Choisir la voix la plus naturelle disponible sur l'appareil */
+    function score(v){
+      var n=v.name, s=0;
+      if(/natural|neural/i.test(n))s+=50;
+      if(/premium|enhanced|améliorée/i.test(n))s+=40;
+      if(/google/i.test(n))s+=35;
+      if(/microsoft/i.test(n))s+=30;
+      if(/denise|henri|audrey|amélie|amelie|thomas|marie|julie/i.test(n))s+=10;
+      if(/fr[-_]FR/i.test(v.lang))s+=5;
+      if(/compact|eloquence/i.test(n))s-=40;
+      if(v.localService===false)s+=8; /* voix en ligne souvent plus naturelles */
+      return s;
     }
-    return fr.filter(function(v){return /fr[-_]FR/i.test(v.lang)})[0]||fr[0];
+    fr.sort(function(a,b){return score(b)-score(a)});
+    return fr[0];
   }catch(e){return null}
 }
 if(window.speechSynthesis){
@@ -807,7 +816,7 @@ function readQuestionThenTimer(immediate){
   var segs=[{text:ttsText(q[2]),el:"qtext"}];
   if(q[4].length>1)segs.push({text:"Plusieurs réponses possibles.",el:null});
   q[3].forEach(function(o,i){
-    segs.push({text:"Réponse "+letters[i]+". "+ttsText(o),el:"opt"+i});
+    segs.push({text:"Réponse "+letters[i]+", "+ttsText(o).replace(/[.。]+$/,"")+".",el:"opt"+i});
   });
   try{
     if(window.speechSynthesis.speaking||window.speechSynthesis.pending)
@@ -837,7 +846,7 @@ function readQuestionThenTimer(immediate){
       try{
         var u=new SpeechSynthesisUtterance(seg.text);
         currentUtterance=u; /* garder une référence : sinon Chrome peut le jeter */
-        u.lang="fr-FR"; u.rate=0.95; u.pitch=1; u.volume=1;
+        u.lang="fr-FR"; u.rate=0.92; u.pitch=1.02; u.volume=1;
         if(useVoice){var v=frenchVoice(); if(v)u.voice=v;}
         u.onend=finishSeg;
         u.onerror=function(){
