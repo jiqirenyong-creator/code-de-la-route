@@ -65,66 +65,68 @@ h2 .zh{color:var(--muted);font-size:15px;font-weight:500;margin-left:8px}
 .theme small{color:var(--muted)}
 .theme .n{margin-left:auto;font-weight:800;color:var(--blue);white-space:nowrap}
 .hidden{display:none!important}
-.qcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
-.qtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.qtop{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-bottom:8px}
+.qtop .tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{background:var(--surface2);color:var(--blue);font-weight:700;font-size:13px;padding:4px 11px;border-radius:999px}
 .tag.warn{background:var(--amber-bg);color:var(--amber)}
 .timer{margin-left:auto;font-weight:800;font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}
 .timer.low{color:var(--red)}
-/* 秒表 + 朗读 */
-.watchbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--surface2);
-  border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:16px}
-.stopwatch{position:relative;flex:0 0 auto;width:86px;height:98px}
-.stopwatch svg{width:86px;height:98px;display:block;overflow:visible}
-.stopwatch .case{fill:var(--surface);stroke:var(--blue);stroke-width:4}
-.stopwatch .crown{fill:var(--blue)}
-.stopwatch .ticks{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5.35;opacity:.65}
-.stopwatch .arc{fill:none;stroke:var(--blue2);stroke-width:5;stroke-linecap:round}
-.stopwatch .hand{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
-.stopwatch .pin{fill:var(--ink)}
-#watchHand{transform-origin:50px 60px}
-.watch-num{position:absolute;left:0;right:0;top:53px;text-align:center;font-weight:900;font-size:24px;
-  color:var(--blue);font-variant-numeric:tabular-nums;line-height:1;pointer-events:none}
-.stopwatch.reading .case{stroke:var(--amber)}
-.stopwatch.reading{animation:watchBreathe 1.6s ease-in-out infinite}
-.stopwatch.urgent{animation:watchShake .45s ease-in-out infinite}
-.stopwatch.urgent .case{stroke:var(--red)}
-.stopwatch.urgent .arc{stroke:var(--red)}
-.stopwatch.urgent .watch-num{color:var(--red);animation:numPulse .5s ease-in-out infinite}
+/* 秒表小徽章：叠在图片右下角，不占版面 */
+.timer-badge{position:absolute;right:10px;bottom:10px;width:56px;height:56px;border-radius:50%;
+  background:rgba(10,22,38,.78);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:3;
+  display:flex;align-items:center;justify-content:center;pointer-events:none}
+.timer-badge svg{position:absolute;inset:0;width:56px;height:56px;transform:rotate(-90deg)}
+.timer-badge .track{fill:none;stroke:rgba(255,255,255,.25);stroke-width:4}
+.timer-badge .arc{fill:none;stroke:#4db2ff;stroke-width:4;stroke-linecap:round}
+.watch-num{font-weight:900;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+.watch-icon{display:none;font-size:20px;line-height:1}
+.timer-badge.reading{animation:watchBreathe 1.6s ease-in-out infinite}
+.timer-badge.reading .arc{stroke:#f2b64c}
+.timer-badge.reading .watch-num,.timer-badge.done .watch-num{display:none}
+.timer-badge.reading .watch-icon,.timer-badge.done .watch-icon{display:block}
+.timer-badge.urgent{background:rgba(180,20,28,.88);animation:watchShake .45s ease-in-out infinite}
+.timer-badge.urgent .arc{stroke:#fff}
+.timer-badge.urgent .watch-num{animation:numPulse .5s ease-in-out infinite}
 @keyframes watchShake{0%,100%{transform:rotate(-4deg) translateX(-1px)}50%{transform:rotate(4deg) translateX(1px)}}
-@keyframes watchBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes numPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes watchBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes numPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){
-  .stopwatch.urgent,.stopwatch.reading,.stopwatch.urgent .watch-num{animation-duration:1.2s}
+  .timer-badge.urgent,.timer-badge.reading,.timer-badge.urgent .watch-num{animation-duration:1.2s}
 }
-.watch-info{flex:1 1 150px;min-width:140px}
-.watch-info b{display:block;font-size:16.5px}
-.watch-info span{color:var(--muted);font-size:13.5px;display:block;margin-top:2px}
-.watch-info .progress{margin:10px 0 0}
-.watch-controls{display:flex;flex-wrap:wrap;gap:8px}
-.mini{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
-  padding:7px 14px;font-weight:700;font-size:14px;min-height:40px}
-.mini.on{border-color:var(--blue2);background:var(--surface);color:var(--blue)}
-.mini.off{opacity:.55}
+.iconbtn{flex:0 0 auto;width:36px;height:36px;min-height:36px;border-radius:50%;border:2px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:16px;line-height:1;padding:0;
+  display:inline-flex;align-items:center;justify-content:center}
+.iconbtn.on{border-color:var(--blue2)}
+.iconbtn.off{opacity:.45}
+.qtools{display:flex;gap:6px;margin-left:auto}
+.qstatus{color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.qstatus.urgent{color:var(--red)}
 .qtext.reading{background:var(--amber-bg);border-radius:10px;padding:4px 8px;margin-left:-8px;margin-right:-8px}
 .opt.reading{border-color:var(--amber);background:var(--amber-bg)}
-.progress{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:10px}
 .progress i{display:block;height:100%;background:var(--blue2);border-radius:99px;transition:width .3s}
 .progress i.time{background:var(--amber)}
 .signbox{display:flex;justify-content:center;padding:14px;margin:0 0 16px;background:var(--surface2);border-radius:16px}
 .signbox svg{width:150px;height:150px}
-.scenebox{position:relative;margin:0 auto 16px;max-width:560px;border-radius:16px;overflow:hidden;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.scenebox{position:relative;margin:0 auto 12px;max-width:640px;border-radius:16px;overflow:hidden;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
 .scenebox>svg{display:block;width:100%;height:auto;max-height:240px}
-.scene-sign{position:absolute;right:10px;bottom:10px;width:88px;height:88px;background:rgba(255,255,255,.94);border-radius:14px;padding:7px;box-shadow:0 2px 10px rgba(16,42,72,.25)}
+.scenebox>img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
+.credits{max-width:760px;margin:14px auto 0;font-size:12.5px;color:var(--muted);text-align:left}
+.credits summary{cursor:pointer;text-align:center}
+.credits ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
+.credits a{color:var(--blue)}
+.scene-sign{position:absolute;left:10px;bottom:10px;width:88px;height:88px;background:rgba(255,255,255,.94);border-radius:14px;padding:7px;box-shadow:0 2px 10px rgba(16,42,72,.25)}
 .scene-sign svg{width:100%;height:100%;display:block}
 .hero-scene{position:relative;z-index:1;margin-top:18px;border-radius:16px;overflow:hidden;max-width:560px}
-.hero-scene svg{display:block;width:100%;height:auto}
-@media(max-width:640px){.scene-sign{width:68px;height:68px;right:8px;bottom:8px}}
-.qtext{font-size:clamp(19px,3.4vw,24px);font-weight:700;margin:0 0 6px}
-.qhint{color:var(--muted);font-size:14px;margin:0 0 14px}
-.opts{display:grid;gap:10px;margin-top:14px}
+.hero-scene svg,.hero-scene img{display:block;width:100%;height:auto}
+.hero-scene img{aspect-ratio:2/1;object-fit:cover}
+@media(max-width:640px){.scene-sign{width:64px;height:64px;left:8px;bottom:8px}.timer-badge{width:52px;height:52px;right:8px;bottom:8px}.timer-badge svg{width:52px;height:52px}}
+.qtext{font-size:clamp(18px,3.4vw,23px);font-weight:700;margin:0 0 4px;line-height:1.35}
+.qhint{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;margin:0}
+.opts{display:grid;gap:8px;margin-top:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);
-  border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font-size:16.5px}
+  border:2px solid var(--line);border-radius:14px;padding:11px 13px;color:var(--ink);font-size:16px}
 .opt .letter{flex:0 0 30px;height:30px;border-radius:50%;background:var(--surface2);color:var(--blue);
   display:flex;align-items:center;justify-content:center;font-weight:800}
 .opt.sel{border-color:var(--blue2);background:var(--surface2)}
@@ -139,7 +141,7 @@ h2 .zh{color:var(--muted);font-size:15px;font-weight:500;margin-left:8px}
 .feedback.ko{background:var(--red-bg);border:1px solid var(--red)}
 .feedback b.t{display:block;font-size:17px;margin-bottom:6px}
 .feedback .vocab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{border:none;border-radius:13px;padding:13px 24px;font-weight:800;font-size:16px;background:var(--blue2);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:var(--surface);color:var(--blue);border:2px solid var(--line)}
@@ -171,7 +173,8 @@ tr:last-child td{border-bottom:none}
 footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:36px}
 @media(max-width:640px){
   .stats{grid-template-columns:repeat(2,1fr)}
-  .qcard{padding:16px}
+  .qcard{padding:12px}
+  .wrap{padding:10px 10px 40px}
   .btn{flex:1}
   .signbox svg{width:120px;height:120px}
 }
@@ -179,6 +182,7 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:36px}
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="photos.js"></script>
 <script>
 "use strict";
 /* ============ Thèmes officiels ETG ============ */
@@ -1061,6 +1065,64 @@ function sceneSVG(key){
   }
   return '<svg viewBox="0 0 440 220" role="img" aria-label="illustration de la situation">'+d+'</svg>';
 }
+var PHOTOS={
+ accident:"Voiture accidentée",
+ alcohol:"Verre de vin",
+ animal:"Chien dans une voiture",
+ braking:"Route sinueuse",
+ breakdown:"Dépanneuse",
+ bus:"Bus en ville",
+ childseat:"Enfants dans des sièges auto",
+ city:"Rue parisienne bordée d'arbres",
+ cyclist:"Cycliste en ville",
+ dashboard:"Tableau de bord et compteur de vitesse",
+ distance:"Circulation dense, voitures en file",
+ documents:"Carte de permis / document d'identité",
+ door:"Portière de voiture ouverte",
+ eco:"Voiture électrique en charge",
+ emergency:"Véhicule de secours, grande échelle des pompiers",
+ engine:"Compartiment moteur d'une voiture",
+ fatigue:"Aire de repos d'autoroute",
+ firstaid:"Trousse de premiers secours",
+ fog:"Route dans le brouillard",
+ fuel:"Pompes d'une station-service",
+ highway:"Autoroute en France",
+ horn:"Mains sur le volant",
+ horse:"Cavalier à cheval",
+ intersection:"Intersection en ville au crépuscule",
+ levelcrossing:"Passage à niveau, barrières baissées",
+ load:"Chargement de bagages dans le coffre",
+ meds:"Gélules de médicament",
+ mirror:"Rétroviseur latéral",
+ moto:"Motard sur la route",
+ mountain:"Route de montagne en lacets",
+ night:"Circulation de nuit, phares allumés",
+ overtaking:"Autoroute, véhicules sur plusieurs voies",
+ parking:"Voitures stationnées",
+ pedestrian:"Piétons sur un passage piéton",
+ phone:"Conducteur utilisant son téléphone au volant",
+ points:"Contrôle de police sur la route",
+ rain:"Conduite sous la pluie, essuie-glaces en marche",
+ reaction:"Intérieur de voiture, poste de conduite",
+ roundabout:"Carrefour giratoire vu du ciel",
+ rural:"Route de campagne",
+ school:"Enfants traversant près d'une école",
+ seatbelt:"Passager attachant sa ceinture de sécurité",
+ snow:"Route enneigée en hiver",
+ speed:"Conduite sur autoroute",
+ trafficlight:"Feu tricolore au rouge",
+ tram:"Tramway en ville",
+ truck:"Poids lourd sur la route",
+ tunnel:"Intérieur d'un tunnel routier",
+ tyre:"Roue et pneu de voiture",
+ wind:"Arbres tombés après une tempête",
+ windshield:"Pare-brise givré",
+ works:"Chantier routier avec cônes de signalisation"
+};
+function sceneHTML(key){
+  if(PHOTOS[key]&&window.PHOTO_DATA&&PHOTO_DATA[key])return '<img src="'+PHOTO_DATA[key]+'" alt="'+PHOTOS[key]+'" loading="lazy" onerror="this.outerHTML=sceneSVG(\''+key+'\')">';
+  return sceneSVG(key);
+}
 function scNorm(t){
   return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
@@ -1171,13 +1233,13 @@ function home(){
     +'<p class="zh">🔊 每题先用法语朗读题目和选项，读完秒表才开始 20 秒倒计时；最后 5 秒秒表会晃、丁丁提醒，最后一声最大。</p>'
     +'<div class="badges"><span class="badge">'+Q.length+' questions 原创题</span><span class="badge">Examen blanc : 40 questions</span>'
     +'<span class="badge">🔊 朗读后 20 s / question</span><span class="badge">Réussite : 35/40 及格</span></div>'
-    +'<div class="hero-scene">'+sceneSVG("highway")+'</div></div>';
+    +'<div class="hero-scene">'+sceneHTML("highway")+'</div></div>';
   h+='<div class="bar"><div class="profiles">'
     +'<button class="chip'+(cur==="moi"?" on":"")+'" onclick="setProfile(\'moi\')">🙋 Moi 我</button>'
     +'<button class="chip'+(cur==="ami"?" on":"")+'" onclick="setProfile(\'ami\')">🧑‍🤝‍🧑 Mon ami 朋友</button></div>'
     +'<div class="watch-controls" style="margin-left:auto">'
-    +'<button class="mini" data-voice-btn onclick="toggleVoice()"></button>'
-    +'<button class="mini" data-sound-btn onclick="toggleSound()"></button></div></div>';
+    +'<button class="iconbtn" data-voice-btn onclick="toggleVoice()"></button>'
+    +'<button class="iconbtn" data-sound-btn onclick="toggleSound()"></button></div></div>';
   h+='<div class="stats">'
     +'<div class="stat"><b>'+p.answered+'</b><span>Questions faites 已做题</span></div>'
     +'<div class="stat"><b>'+(p.answered?acc+"%":"—")+'</b><span>Réussite 正确率</span></div>'
@@ -1200,7 +1262,7 @@ function home(){
     h+='<button class="theme" onclick="startTheme(\''+t+'\')"><span class="code">'+t+'</span><span><b>'+THEMES[t].fr+'</b><small>'+THEMES[t].zh+' · '+THEMES[t].exam+' à l\'examen</small></span><span class="n">'+themeCount(t)+' q.</span></button>';
   });
   h+='</div>';
-  h+='<footer>Questions originales rédigées selon le programme officiel de l\'ETG — elles ne reproduisent pas la banque officielle. Bon courage à vous deux ! 🚗💪</footer>';
+  h+='<footer>Questions originales rédigées selon le programme officiel de l\'ETG — elles ne reproduisent pas la banque officielle. Bon courage à vous deux ! 🚗💪<br><small>Version 2026-12-26 · photos + écran compact 照片紧凑版</small><details class="credits"><summary>Crédits photos 照片来源（Wikimedia Commons， licences libres）</summary><ul><li>Voiture accidentée — Richie Diesterheft from Chicago, IL, USA, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Dog_Car_(624013432).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Verre de vin — Tom Reynolds from Melbourne, Australia, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Fairhaven-weekend-saturday165_(1671406545).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Chien dans une voiture — Reba Spike, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Dog_In_Car_Stock_(32932657847).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Route sinueuse — Karin Beate Nøsterud, CC BY 2.5, <a href="https://commons.wikimedia.org/wiki/File:Bilvei,_Karin_Beate_Nosterud.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Dépanneuse — Graham Robertson, CC BY 4.0, <a href="https://commons.wikimedia.org/wiki/File:1982_Mercedes_Unimog_(55352836051).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Bus en ville — Simon_sees from Australia, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Bus_82,_Place_Vauban,_Paris_2014.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Enfants dans des sièges auto — This file was added by User Joymaster Ten plik został dod…, Public domain, <a href="https://commons.wikimedia.org/wiki/File:Dzieci_w_fotelikach_samochodowych.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Rue parisienne bordée d&#x27;arbres — Payton Chung from Chicago, USA, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Paris_-_Avenue_Daumesnil.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Cycliste en ville — Fabián Heredia Montiel, CC BY 4.0, <a href="https://commons.wikimedia.org/wiki/File:A_cargo_bike_and_a_teen_riding_a_bike_in_a_pilot_bus-bike_lane_in_Mexico_City.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Tableau de bord et compteur de vitesse — Michael Sheehan, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Speedometer_-_2013_Lexus_LS_460_(9864204196).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Circulation dense, voitures en file — epSos.de, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Driving_Cars_in_a_Traffic_Jam.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Carte de permis / document d&#x27;identité — Gregori-luxair, CC0, <a href="https://commons.wikimedia.org/wiki/File:Luxembourg_legitimation_%26_proof_of_residency_card,_issued_to_international_organisations_staff_(EU,_NATO,_EFTA)_-_front.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Portière de voiture ouverte — Guyon from Richmond, VA, United States of America, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:1989_Toyota_Hiace_Super_Custom_RZH100-0000115_(53499150236).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Voiture électrique en charge — Ivan Radic, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Close-up_of_an_electric_car_charging._Traffic_lights_in_a_blurry_background.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Véhicule de secours, grande échelle des pompiers — AllenS, Public domain, <a href="https://commons.wikimedia.org/wiki/File:Alamogordo_ladder_truck_fire_engine.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Compartiment moteur d&#x27;une voiture — Magnus Bäck, Public domain, <a href="https://commons.wikimedia.org/wiki/File:BMW_Alpina_B5_E60_(2005)_engine_bay_(resized).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Aire de repos d&#x27;autoroute — Curran2, CC0, <a href="https://commons.wikimedia.org/wiki/File:Relais_du_Chablais_motorway_service_area_in_Yvorne,_Switzerland_-_garden_area.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Trousse de premiers secours — CDC, Public domain, <a href="https://commons.wikimedia.org/wiki/File:A-first-aid-kit.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Route dans le brouillard — Shixart1985, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Driving_on_a_rainy_day_through_a_blurred_windshield_on_a_country_road_in_early_morning_hours.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Pompes d&#x27;une station-service — VVVN, CC BY 3.0, <a href="https://commons.wikimedia.org/wiki/File:Fuel_Dispenser_at_Lawson_by_Dia_Shoseki_(2020).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Autoroute en France — Etienne Baudon, Public domain, <a href="https://commons.wikimedia.org/wiki/File:Autoroute_A432_(53735307557).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Mains sur le volant — Nino Ubezio eastplane, CC0, <a href="https://commons.wikimedia.org/wiki/File:Watch_your_street_(Unsplash).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Cavalier à cheval — Matt Lee mattlee, CC0, <a href="https://commons.wikimedia.org/wiki/File:Cowboy_going_uphill_on_horseback_(Unsplash).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Intersection en ville au crépuscule — Jim.henderson, CC0, <a href="https://commons.wikimedia.org/wiki/File:5_Corners_JC_twilite_jeh.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Passage à niveau, barrières baissées — Leonhard Lenz, CC0, <a href="https://commons.wikimedia.org/wiki/File:Level_crossing_at_Rzepin_train_station_2022-08-02_05.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Chargement de bagages dans le coffre — Familydestinationsguide.com Images, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Packing_Luggage_into_the_Car_for_a_Holiday.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Gélules de médicament — Thomas Wilson Pratt Slatin, Public domain, <a href="https://commons.wikimedia.org/wiki/File:Effexor.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Rétroviseur latéral — J RAWLS, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Car_side_mirror_sunset.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Motard sur la route — Alf van Beem, CC0, <a href="https://commons.wikimedia.org/wiki/File:Moto_Guzzi_No33,_pic3.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Route de montagne en lacets — McKay Savage from London, UK, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:India_-_Ladakh_-_Travel_-_002_-_Windy_switchbacks_up_the_valley_(3891879257).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Circulation de nuit, phares allumés — Timur Venkov, CC BY 3.0, <a href="https://commons.wikimedia.org/wiki/File:City_Traffic_(239845887).jpeg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Autoroute, véhicules sur plusieurs voies — Spielvogel For a gallery of some more of my uploaded pict…, CC0, <a href="https://commons.wikimedia.org/wiki/File:Goats_in_landscape_management_at_German_Highway_B_42._Spielvogel_2013.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Voitures stationnées — 4300streetcar, CC BY 4.0, <a href="https://commons.wikimedia.org/wiki/File:Lucid_Gravity_cars_at_parking_lot_in_Framingham,_MA_August_2026.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Piétons sur un passage piéton — Fons Heijnsbroek, CC0, <a href="https://commons.wikimedia.org/wiki/File:2023_Amsterdam_poto_-_Woman_are_walking_the_pedestrian_crossing_over_the_city_road_Stadhouderskade_in_early_Spring_sunlight;_free_download_photo_in_high_resolutions_by_Fons_Heijnbroek_,_street_photography_in_The_Netherlands,_CCO.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Conducteur utilisant son téléphone au volant — Airman 1st Class Alexxis Pons Abascal, Public domain, <a href="https://commons.wikimedia.org/wiki/File:Don%27t_text_and_drive_120308-F-YG475-081.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Contrôle de police sur la route — Highway Patrol Images, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:HB_203_%27STOP_POLICE%22_signaling_cars_to_pull_in_-_Flickr_-_Highway_Patrol_Images.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Conduite sous la pluie, essuie-glaces en marche — Shixart1985, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Driving_through_heavy_rain_on_a_dimly_lit_road_with_blurred_visibility_and_windshield_wipers_in_action.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Intérieur de voiture, poste de conduite — Anorak Cline, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:07_Lincoln_Navigator_interior.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Carrefour giratoire vu du ciel — Raphael Schaller raphaelphotoch, CC0, <a href="https://commons.wikimedia.org/wiki/File:DJI_Mavic_Tests_(Unsplash).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Route de campagne — Sweetie candykim, CC0, <a href="https://commons.wikimedia.org/wiki/File:Butchers_Lane,_Aughton.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Enfants traversant près d&#x27;une école — U.S. Air Force photo by Staff Sgt. Tristan Truesdell, Public domain, <a href="https://commons.wikimedia.org/wiki/File:374_SFS_enforces_pedestrian_safety_during_school_hours_(8915237).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Passager attachant sa ceinture de sécurité — Shixart1985, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Child_sits_in_a_car_while_fastening_a_seatbelt_in_the_drivers_seat_in_a_vehicle.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Route enneigée en hiver — Neznayka, CC BY 3.0, <a href="https://commons.wikimedia.org/wiki/File:-_panoramio_(2667).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Conduite sur autoroute — Mjrmtg, CC0, <a href="https://commons.wikimedia.org/wiki/File:Florida_I95nb_Speed_Limit_70_Minimum_50,_St._Johns_County.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Feu tricolore au rouge — Cornelius M. Keyes, Public domain, <a href="https://commons.wikimedia.org/wiki/File:BIRD_RESTS_IN_TRAFFIC_LIGHT_AT_ROOSEVELT_AND_23RD_STREET_-_NARA_-_544065.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Tramway en ville — Reading Tom from Reading, UK, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Edinburgh_IMG_3916_(14919003542).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Poids lourd sur la route — Agencia CNT de Noticias, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:2%C2%AA_Comandos_de_Sa%C3%BAde_nas_Rodovias_de_2012_(7895574830).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Intérieur d&#x27;un tunnel routier — Kurt Kaiser, CC0, <a href="https://commons.wikimedia.org/wiki/File:Traffic_tunnel_pedestrian_sidewalk_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Roue et pneu de voiture — Grant.C, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:ASA_IMG_9062_(5678164726).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Arbres tombés après une tempête — Oregon Department of Transportation, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Fallen_trees_(6985577043).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Pare-brise givré — Scott Robinson from Rockville, MD, USA, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Winter_Cometh_-_Flickr_-_Clearly_Ambiguous.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li>Chantier routier avec cônes de signalisation — Qwertyxp2000, CC BY 4.0, <a href="https://commons.wikimedia.org/wiki/File:Cobham_Drive_Hillcrest_Hamilton_Traffic_Light_Construction_1.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li></ul></details></footer>';
   app.innerHTML=h; window.scrollTo(0,0); refreshToggles();
 }
 function setProfile(k){cur=k;home()}
@@ -1235,12 +1297,16 @@ var audioCtx=null, currentUtterance=null;
 
 function refreshToggles(){
   document.querySelectorAll("[data-voice-btn]").forEach(function(b){
-    b.textContent=voiceOn?"🔊 朗读：开":"🔇 朗读：关";
-    b.className="mini "+(voiceOn?"on":"off");
+    b.textContent=voiceOn?"🔊":"🔇";
+    b.className="iconbtn "+(voiceOn?"on":"off");
+    b.title=voiceOn?"朗读：开（点关）":"朗读：关（点开）";
+    b.setAttribute("aria-label",b.title);
   });
   document.querySelectorAll("[data-sound-btn]").forEach(function(b){
-    b.textContent=soundOn?"🔔 秒表声：开":"🔕 秒表声：关";
-    b.className="mini "+(soundOn?"on":"off");
+    b.textContent=soundOn?"🔔":"🔕";
+    b.className="iconbtn "+(soundOn?"on":"off");
+    b.title=soundOn?"秒表声：开（点关）":"秒表声：关（点开）";
+    b.setAttribute("aria-label",b.title);
   });
 }
 function toggleVoice(){
@@ -1367,7 +1433,7 @@ function readQuestionThenTimer(immediate){
     if(idx>=segs.length){
       reading=false;
       if(session&&!session.checked)startCountdown();
-      else setWatchState("done","✅ 已确认","点「下一题」继续");
+      else setWatchState("done","✅ 已确认");
       return;
     }
     var seg=segs[idx++];
@@ -1451,7 +1517,7 @@ function tickTimer(){
 function expireTime(){
   stopCountdownOnly(); expired=true; timeLeft=0;
   updateTimer(0);
-  setWatchState("done","⏰ Temps écoulé ! 时间到！","最后一声丁 — 看正确答案");
+  setWatchState("done","⏰ 时间到");
   playDing(true); /* 最后一声，最大 */
   if(navigator.vibrate)try{navigator.vibrate([120,60,200])}catch(e){}
   var sess=session, pos=sess?sess.pos:-1;
@@ -1466,14 +1532,17 @@ function setWatchState(state,main,sub){
   var sw=document.getElementById("stopwatch");
   if(sw){
     sw.classList.toggle("reading",state==="reading");
+    sw.classList.toggle("done",state==="done");
     if(state!=="counting")sw.classList.remove("urgent");
+    var ic=document.getElementById("watchIcon");
+    if(ic)ic.textContent=(state==="reading")?"🔊":((main&&main.indexOf("⏰")>=0)?"⏰":"✓");
   }
-  var st=document.getElementById("watchStatus"), sb=document.getElementById("watchSub");
-  if(st&&main)st.textContent=main;
-  if(sb&&sub)sb.textContent=sub;
-  if(!main&&st&&sb){
-    if(state==="reading"){st.textContent="🔊 正在朗读题目和选项…";sb.textContent="先听完 — 读完自动开始 20 秒计时";}
-    else if(state==="counting"){st.textContent="⏱ 计时中，选好后点确认";sb.textContent="最后 5 秒秒表会晃动、丁丁提醒";}
+  var st=document.getElementById("watchStatus");
+  if(st){
+    st.classList.remove("urgent");
+    if(main)st.textContent=main;
+    else if(state==="reading")st.textContent="🔊 朗读中…";
+    else if(state==="counting")st.textContent="";
   }
 }
 function updateTimer(remainMs){
@@ -1481,18 +1550,14 @@ function updateTimer(remainMs){
   var frac=Math.max(0,Math.min(1,remain/(ANSWER_SECONDS*1000)));
   var num=document.getElementById("watchNum");
   if(num)num.textContent=Math.max(timeLeft,0);
-  var hand=document.getElementById("watchHand");
-  if(hand)hand.style.transform="rotate("+((1-frac)*360)+"deg)";
   var arc=document.getElementById("watchArc");
-  if(arc){var C=2*Math.PI*41;arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*(1-frac);}
-  var bar=document.getElementById("timebar");
-  if(bar)bar.style.width=(frac*100)+"%";
+  if(arc){var C=2*Math.PI*24;arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*(1-frac);}
   var urgent=(watchState==="counting"&&timeLeft<=5&&remain>0);
   var sw=document.getElementById("stopwatch");
   if(sw)sw.classList.toggle("urgent",urgent);
   if(urgent){
     var st=document.getElementById("watchStatus");
-    if(st)st.textContent="⚠️ 最后 "+timeLeft+" 秒，快选！";
+    if(st){st.textContent="⚠️ 最后 "+timeLeft+" 秒";st.classList.add("urgent");}
   }
 }
 
@@ -1502,34 +1567,23 @@ function renderQ(){
   s.sel=[]; s.checked=false;
   var multi=q[4].length>1;
   var h='<div class="qcard">';
-  h+='<div class="qtop"><span class="tag">'+esc(s.mode)+'</span>'
-    +'<span class="tag">'+THEMES[q[0]].fr+'</span>'
+  h+='<div class="qtop"><span class="tag">'+THEMES[q[0]].fr+'</span>'
     +'<span class="tag">Question '+(s.pos+1)+' / '+s.list.length+'</span>'
-    +'</div>';
+    +'<span class="qtools">'
+    +'<button class="iconbtn on" onclick="replayQuestion()" title="重读题目" aria-label="重读题目">↻</button>'
+    +'<button class="iconbtn" data-voice-btn onclick="toggleVoice()"></button>'
+    +'<button class="iconbtn" data-sound-btn onclick="toggleSound()"></button>'
+    +'</span></div>';
   h+='<div class="progress"><i style="width:'+(s.pos/s.list.length*100)+'%"></i></div>';
-  h+='<div class="watchbar">'
-    +'<div class="stopwatch" id="stopwatch" role="timer" aria-label="Chronomètre 20 secondes 秒表">'
-    +'<svg viewBox="0 0 100 112" aria-hidden="true">'
-    +'<rect class="crown" x="41" y="2" width="18" height="9" rx="3"/>'
-    +'<rect class="crown" x="46" y="10" width="8" height="10"/>'
-    +'<circle class="case" cx="50" cy="60" r="44"/>'
-    +'<circle class="ticks" cx="50" cy="60" r="35"/>'
-    +'<circle class="arc" id="watchArc" cx="50" cy="60" r="41" transform="rotate(-90 50 60)"/>'
-    +'<g id="watchHand"><line class="hand" x1="50" y1="68" x2="50" y2="27"/></g>'
-    +'<circle class="pin" cx="50" cy="60" r="4"/></svg>'
-    +'<div class="watch-num" id="watchNum">20</div></div>'
-    +'<div class="watch-info"><b id="watchStatus">🔊 正在朗读题目和选项…</b>'
-    +'<span id="watchSub">先听完 — 读完自动开始 20 秒计时</span>'
-    +'<div class="progress"><i class="time" id="timebar" style="width:100%"></i></div></div>'
-    +'<div class="watch-controls">'
-    +'<button class="mini on" onclick="replayQuestion()">↻ 重读</button>'
-    +'<button class="mini" data-voice-btn onclick="toggleVoice()"></button>'
-    +'<button class="mini" data-sound-btn onclick="toggleSound()"></button>'
-    +'</div></div>';
-  h+='<div class="scenebox">'+sceneSVG(sceneFor(q))
-    +((q[7]&&SIGNS[q[7]])?'<div class="scene-sign">'+SIGNS[q[7]]+'</div>':'')+'</div>';
+  h+='<div class="scenebox">'+sceneHTML(sceneFor(q))
+    +((q[7]&&SIGNS[q[7]])?'<div class="scene-sign">'+SIGNS[q[7]]+'</div>':'')
+    +'<div class="timer-badge reading" id="stopwatch" role="timer" aria-label="Chronomètre 20 secondes 秒表">'
+    +'<svg viewBox="0 0 56 56" aria-hidden="true"><circle class="track" cx="28" cy="28" r="24"/>'
+    +'<circle class="arc" id="watchArc" cx="28" cy="28" r="24"/></svg>'
+    +'<span class="watch-icon" id="watchIcon">🔊</span>'
+    +'<span class="watch-num" id="watchNum">20</span></div></div>';
   h+='<p class="qtext" id="qtext">'+esc(q[2])+'</p>';
-  h+='<p class="qhint">'+(multi?"Plusieurs réponses possibles — coche toutes les bonnes. 多选：选出所有正确答案":"Une seule bonne réponse. 单选")+'</p>';
+  h+='<p class="qhint"><span>'+(multi?"Plusieurs réponses possibles. 多选":"Une seule bonne réponse. 单选")+'</span><span class="qstatus" id="watchStatus">🔊 朗读中…</span></p>';
   h+='<div class="opts" id="opts">';
   var letters=["A","B","C","D","E"];
   q[3].forEach(function(o,i){
@@ -1582,7 +1636,7 @@ function showFeedback(timeout){
     +(q[6]?'<div class="vocab">📖 Vocabulaire 生词：'+esc(q[6])+'</div>':'')+'</div>';
   document.getElementById("validateBtn").style.display="none";
   document.getElementById("nextBtn").style.display="";
-  setWatchState("done",timeout?"⏰ Temps écoulé 时间到":"✅ 已确认，看解析","点「下一题」继续，下一题会先朗读");
+  setWatchState("done",timeout?"⏰ 时间到":"✅ 已确认");
 }
 function record(qi,ok){
   var p=P(); p.answered++; if(ok){p.correct++; delete p.wrong[qi]} else p.wrong[qi]=1;
