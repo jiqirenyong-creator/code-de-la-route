@@ -1227,13 +1227,7 @@ function home(){
   var p=P(), acc=p.answered?Math.round(p.correct/p.answered*100):0;
   var wrongN=Object.keys(p.wrong).length;
   var h='';
-  h+='<div class="hero"><h1>Code de la route</h1>'
-    +'<p>Entraînement à l\'examen théorique général (ETG) : questions et réponses <b>en français</b>, comme le jour de l\'examen. L\'explication en chinois n\'apparaît qu\'après ta réponse.</p>'
-    +'<p class="zh">🇫🇷 法语出题 · 答完才出中文解析 — 和真考试一样练，练的都是考点。</p>'
-    +'<p class="zh">🔊 每题先用法语朗读题目和选项，读完秒表才开始 20 秒倒计时；最后 5 秒秒表会晃、丁丁提醒，最后一声最大。</p>'
-    +'<div class="badges"><span class="badge">'+Q.length+' questions 原创题</span><span class="badge">Examen blanc : 40 questions</span>'
-    +'<span class="badge">🔊 朗读后 20 s / question</span><span class="badge">Réussite : 35/40 及格</span></div>'
-    +'<div class="hero-scene">'+sceneHTML("highway")+'</div></div>';
+  h+='<div class="hero" style="padding:14px 18px"><h1 style="font-size:24px;margin:0">🚗 Code de la route <span style="font-size:14px;opacity:.85">'+Q.length+' questions · 35/40</span></h1></div>';
   h+='<div class="bar"><div class="profiles">'
     +'<button class="chip'+(cur==="moi"?" on":"")+'" onclick="setProfile(\'moi\')">🙋 Moi 我</button>'
     +'<button class="chip'+(cur==="ami"?" on":"")+'" onclick="setProfile(\'ami\')">🧑‍🤝‍🧑 Mon ami 朋友</button></div>'
